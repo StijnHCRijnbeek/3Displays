@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3Displays</title>
+    <title>3Displays — 3D-Printstudio &amp; Webshop</title>
 
-    <!-- Google Fonts: Inter voor een strak, modern lettertype -->
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS via CDN voor snelle en responsieve styling -->
+    <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -25,7 +25,7 @@
     </script>
 
     <style>
-        /* Subtiele overgang bij het wisselen tussen pagina's */
+        /* Vloeiende fade-overgang bij pagina-wissels */
         .page-fade {
             animation: fadeIn 0.2s ease-out forwards;
         }
@@ -41,7 +41,7 @@
             }
         }
 
-        /* Verberg standaard scrollbalk in de horizontale productcarrousel */
+        /* Verberg standaard horizontale scrollbalk in de carrousel */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -54,71 +54,66 @@
 <body class="min-h-screen flex flex-col bg-white text-slate-900 font-sans antialiased overflow-x-hidden">
 
     <!-- =====================================================================
-         BOVENSTE NAVIGATIEBALK (GOOGLE SITES STIJL)
-         Blijft bovenaan plakken tijdens het scrollen (sticky)
+         1. NAVIGATIEBALK (GOOGLE SITES STIJL)
          ===================================================================== -->
-    <header class="sticky top-0 z-50 w-full border-b border-[#e5e7eb] bg-white/95 backdrop-blur">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             
-            <!-- Linkerkant: 3Displays logo + merknaam -->
-            <button 
+            <!-- Linkerkant: 3Displays Logo + Merknaam -->
+            <button
                 type="button"
                 onclick="switchPage('pagina-1')"
                 class="flex items-center gap-3 text-left focus:outline-none group py-1"
                 aria-label="Ga naar de startpagina van 3Displays"
             >
-                <img 
-                    src="https://i.imgur.com/a9MxztG.png" 
-                    alt="3Displays Logo" 
+                <img
+                    src="https://i.imgur.com/a9MxztG.png"
+                    alt="3Displays Logo"
                     class="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
                     onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
                 >
-                <!-- Fallback SVG-icoon voor het geval de externe afbeelding niet laadt -->
+                <!-- Fallback inline SVG 3D kubus -->
                 <svg class="hidden h-9 w-9 text-slate-900 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect width="36" height="36" rx="8" fill="#0F172A"/>
                     <path d="M18 8L27 13.2V22.8L18 28L9 22.8V13.2L18 8Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
                     <path d="M18 18L27 13.2M18 18V28M18 18L9 13.2" stroke="white" stroke-width="2" stroke-linejoin="round"/>
                 </svg>
-
                 <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
                     3Displays
                 </span>
             </button>
 
-            <!-- Rechterkant: Pagina-navigatie (Pagina 1, Pagina 2, Pagina 3) -->
+            <!-- Rechterkant: Pagina-wisselaar & Winkelwagen -->
             <nav class="flex items-center gap-1 sm:gap-2" aria-label="Hoofdnavigatie">
-                <button 
+                <button
                     type="button"
                     id="tab-pagina-1"
-                    data-target="pagina-1"
                     onclick="switchPage('pagina-1')"
                     aria-current="page"
-                    class="nav-tab px-3 sm:px-4 py-2.5 text-sm font-semibold text-slate-900 border-b-2 border-slate-900 rounded-t-md transition-colors duration-150"
+                    class="nav-tab px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 border-b-2 border-slate-900 rounded-t-md transition-colors"
                 >
-                    Pagina 1
+                    Webshop
                 </button>
 
-                <button 
+                <button
                     type="button"
                     id="tab-pagina-2"
-                    data-target="pagina-2"
                     onclick="switchPage('pagina-2')"
-                    class="nav-tab px-3 sm:px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-300 rounded-t-md transition-colors duration-150"
+                    class="nav-tab px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-300 rounded-t-md transition-colors whitespace-nowrap"
                 >
-                    Pagina 2
+                    Diensten &amp; Materialen
                 </button>
 
-                <button 
+                <button
                     type="button"
                     id="tab-pagina-3"
-                    data-target="pagina-3"
                     onclick="switchPage('pagina-3')"
-                    class="nav-tab px-3 sm:px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-300 rounded-t-md transition-colors duration-150"
+                    class="nav-tab px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-300 rounded-t-md transition-colors whitespace-nowrap"
                 >
-                    Pagina 3
+                    Over Ons &amp; Contact
                 </button>
 
-                <!-- Winkelwagen knop met teller -->
+                <!-- Winkelwagen knop met live teller -->
                 <button
                     type="button"
                     onclick="toggleCartDrawer(true)"
@@ -141,28 +136,28 @@
     </header>
 
     <!-- =====================================================================
-         HOOFDINHOUD VAN DE WEBSITE (PAGINA'S)
+         HOOFDINHOUD (PAGINA 1, PAGINA 2, PAGINA 3)
          ===================================================================== -->
     <main class="flex-1 w-full bg-white">
 
         <!-- =================================================================
-             PAGINA 1 (Standaard geopend: Studio Banner + Winkeltje)
+             PAGINA 1: STUDIO BANNER + WINKELTJE CARROUSEL + EIGEN MODEL UPLOAD
              ================================================================= -->
         <section id="pagina-1" class="page-section page-fade w-full">
-            
-            <!-- Volledige breedte studio-banner zonder verticale padding op desktop -->
-            <div class="w-full bg-slate-50 border-b border-slate-200 md:h-72 overflow-hidden">
-                <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 py-6 md:py-0 flex flex-col md:flex-row items-center md:items-stretch justify-between gap-6 lg:gap-8">
+
+            <!-- 2. STUDIO BANNER (Volledige hoogte logo links + slogan midden + Bambu Lab A1 rechts) -->
+            <div class="w-full bg-slate-100 border-b border-slate-200 md:h-72 overflow-hidden">
+                <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 py-6 md:py-0 flex flex-col md:flex-row items-center md:items-stretch justify-between gap-6 lg:gap-10">
                     
-                    <!-- Linkerkant banner: 3Displays logo op volledige bannerhoogte -->
+                    <!-- Linkerkant: 3Displays Logo op volledige bannerhoogte -->
                     <div class="h-44 md:h-full shrink-0 flex items-center justify-center">
-                        <img 
-                            src="https://i.imgur.com/a9MxztG.png" 
-                            alt="3Displays Logo" 
+                        <img
+                            src="https://i.imgur.com/a9MxztG.png"
+                            alt="3Displays Logo"
                             class="h-44 md:h-full w-auto max-w-none object-contain"
                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
                         >
-                        <!-- Fallback SVG-logo op volledige bannerhoogte -->
+                        <!-- Fallback inline SVG 3D kubus op volledige hoogte -->
                         <div class="hidden h-44 md:h-full flex items-center justify-center p-4">
                             <svg class="h-full w-auto text-slate-900" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                 <rect width="36" height="36" rx="8" fill="#0F172A"/>
@@ -172,58 +167,86 @@
                         </div>
                     </div>
 
-                    <!-- Midden banner: Slogan van 3Displays -->
+                    <!-- Midden: Bedrijfsnaam & Slogan -->
                     <div class="flex-1 min-w-0 text-center md:text-left flex flex-col justify-center px-2">
-                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
-                            3Displays 3D prints anything.
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                            3Displays
                         </h1>
-                        <p class="mt-3 text-base sm:text-lg text-slate-600 font-medium leading-relaxed max-w-xl mx-auto md:mx-0">
-                            Displays, Cosplays. Any plays sent right to your place. Let us print anything your heart 3Desires.
+                        <p class="mt-3 text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-xl mx-auto md:mx-0">
+                            3Displays 3D prints anything. Displays, Cosplays. Any plays sent right to your place. Let us print anything your heart 3Desires.
                         </p>
                     </div>
 
-                    <!-- Rechterkant banner: Bambu Lab A1 3D-printer op volledige bannerhoogte -->
+                    <!-- Rechterkant: Bambu Lab A1 3D-printer op volledige bannerhoogte -->
                     <div class="h-44 md:h-full shrink-0 flex items-center justify-center">
-                        <img 
-                            src="https://3d.nice-cdn.com/upload/image/product/large/default/bambu-lab-a1-1-st-2910420-nl.png" 
-                            alt="Bambu Lab A1 3D-printer" 
+                        <img
+                            src="https://3d.nice-cdn.com/upload/image/product/large/default/bambu-lab-a1-1-st-2910420-nl.png"
+                            alt="Bambu Lab A1 3D-printer"
                             class="h-44 md:h-full w-auto max-w-none object-contain"
-                            onerror="this.onerror=null; this.src='https://placehold.co/320x320/f8fafc/334155?text=Bambu+Lab+A1';"
+                            onerror="this.onerror=null; this.src='https://placehold.co/320x320/f1f5f9/334155?text=Bambu+Lab+A1';"
                         >
                     </div>
 
                 </div>
             </div>
 
-            <!-- =============================================================
-                 WINKELTJE: KANT-EN-KLARE 3D PRINTS CARROUSEL
-                 ============================================================= -->
-            <div class="bg-white max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+            <!-- VERTROUWENS- & SERVICEBALK -->
+            <div class="w-full bg-white border-b border-slate-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </span>
+                        <span class="font-medium">Bambu Lab A1 Precisie</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <span class="font-medium">Verzending in 1–3 werkdagen</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        </span>
+                        <span class="font-medium">Gratis verzending vanaf € 35,-</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                        </span>
+                        <span class="font-medium">Maatwerk &amp; Multi-color AMS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. WINKELTJE: KANT-EN-KLARE 3D PRINTS CARROUSEL -->
+            <div class="bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
                 
-                <!-- Sectie-header met titel, subtitel en carrousel-pijltjes -->
+                <!-- Sectietitel en carrousel-pijltjes -->
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
-                            3Displays Shop
+                            Klaar om te printen
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                             Kant-en-klare 3D Prints
                         </h2>
                         <p class="mt-1 text-sm sm:text-base text-slate-600">
-                            Kies een standaard print in jouw favoriete kleur of personaliseer direct je eigen sleutelhanger.
+                            Scroll door onze standaard modellen, kies een kleur of personaliseer je eigen sleutelhanger.
                         </p>
                     </div>
 
-                    <!-- Navigatiepijltjes bovenaan de carrousel -->
+                    <!-- Pijltjes (< en >) om door de carrousel te scrollen -->
                     <div class="flex items-center gap-2 self-end sm:self-auto">
                         <button
                             type="button"
                             onclick="scrollCarousel(-1)"
                             aria-label="Vorige prints bekijken"
-                            class="w-11 h-11 rounded-full border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 shadow-sm flex items-center justify-center transition-all active:scale-95"
+                            class="w-11 h-11 rounded-full border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 shadow-xs flex items-center justify-center transition-all active:scale-95"
                         >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
@@ -231,36 +254,35 @@
                             type="button"
                             onclick="scrollCarousel(1)"
                             aria-label="Volgende prints bekijken"
-                            class="w-11 h-11 rounded-full border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 shadow-sm flex items-center justify-center transition-all active:scale-95"
+                            class="w-11 h-11 rounded-full border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 shadow-xs flex items-center justify-center transition-all active:scale-95"
                         >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- Carrousel-wrapper met zwevende pijltjes aan de zijkanten -->
-                <div class="relative group/carousel">
-                    
+                <!-- Carrousel-container met zwevende zijpijltjes -->
+                <div class="relative">
                     <!-- Zwevend pijltje links -->
                     <button
                         type="button"
                         onclick="scrollCarousel(-1)"
                         aria-label="Scroll carrousel naar links"
-                        class="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-800 shadow-md hover:bg-slate-900 hover:text-white hover:border-slate-900 items-center justify-center transition-all duration-150"
+                        class="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-800 shadow-md hover:bg-slate-900 hover:text-white hover:border-slate-900 items-center justify-center transition-all"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
 
-                    <!-- Horizontaal scrollbare productlijst -->
+                    <!-- Horizontaal scrollbare rij met 6 productkaarten -->
                     <div
                         id="product-carousel"
                         class="flex gap-5 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar py-2 px-0.5"
                     >
-                        <!-- Productkaarten worden dynamisch gerenderd door JavaScript -->
+                        <!-- Wordt direct gevuld bij het laden van de pagina -->
                     </div>
 
                     <!-- Zwevend pijltje rechts -->
@@ -268,7 +290,7 @@
                         type="button"
                         onclick="scrollCarousel(1)"
                         aria-label="Scroll carrousel naar rechts"
-                        class="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-800 shadow-md hover:bg-slate-900 hover:text-white hover:border-slate-900 items-center justify-center transition-all duration-150"
+                        class="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-800 shadow-md hover:bg-slate-900 hover:text-white hover:border-slate-900 items-center justify-center transition-all"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -276,19 +298,16 @@
                     </button>
                 </div>
 
-                <!-- =========================================================
-                     CALL-TO-ACTION ONDER DE CARROUSEL: STUUR JE EIGEN MODEL OP
-                     ========================================================= -->
+                <!-- 4. KNOP ONDER DE CARROUSEL: STUUR JE EIGEN MODEL OP -->
                 <div class="mt-10 sm:mt-12 pt-8 border-t border-slate-100 flex flex-col items-center text-center">
                     <p class="text-sm text-slate-500 mb-3 max-w-md">
-                        Staat jouw ontwerp er niet tussen? Upload je eigen 3D-bestand (.STL, .OBJ, .3MF of .STEP) en wij printen het op maat.
+                        Heb je zelf een 3D-ontwerp gevonden of gemaakt? Upload jouw bestand (.STL, .OBJ, .3MF of .STEP) en laat het direct door ons printen.
                     </p>
                     <button
                         type="button"
                         onclick="openCustomModelModal()"
                         class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl bg-slate-900 text-white font-semibold text-base shadow-sm hover:bg-slate-800 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
                     >
-                        <!-- 3D Kubus & Upload Icoon -->
                         <svg class="w-5 h-5 text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 12v9m0-9l8.5-4.9M12 12L3.5 7.1" />
@@ -300,31 +319,403 @@
                     </button>
                 </div>
 
-                <!-- INHOUD PAGINA 1: Voeg hieronder eventueel extra onderdelen toe -->
             </div>
         </section>
 
         <!-- =================================================================
-             PAGINA 2 (Volledig leeg wit canvas)
+             PAGINA 2: DIENSTEN & MATERIALEN
              ================================================================= -->
         <section id="pagina-2" class="page-section hidden w-full">
-            <div class="bg-white min-h-[calc(100vh-4rem)] max-w-6xl mx-auto px-6 py-12">
-                <!-- INHOUD PAGINA 2 -->
-                
+            <div class="bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-14">
+
+                <!-- Introductie -->
+                <div class="max-w-3xl">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+                        Onze expertise
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                        Diensten, Materialen &amp; Printkwaliteit
+                    </h1>
+                    <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
+                        Bij 3Displays combineren we moderne high-speed Bambu Lab A1 3D-printers met hoogwaardige filamenten. Of je nu één gepersonaliseerd cadeau zoekt, een compleet cosplay-pantser of een serie displays voor je collectie: wij leveren strak printwerk zonder gedoe.
+                    </p>
+                </div>
+
+                <!-- 3 Hoofddiensten -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center mb-4">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                </svg>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-900">Displays &amp; Collectibles</h2>
+                            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                                Van zwevende sokkels voor actiefiguren tot stevige standaarden voor gaming headsets, controllers en trading cards. Ontworpen voor maximale stabiliteit en een strakke presentatie.
+                            </p>
+                        </div>
+                        <button type="button" onclick="switchPage('pagina-1')" class="mt-5 text-sm font-semibold text-slate-900 hover:underline inline-flex items-center gap-1">
+                            <span>Bekijk standaard displays</span>
+                            <span>&rarr;</span>
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center mb-4">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-900">Cosplay &amp; Props</h2>
+                            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                                Helmen, vizieren, schouderstukken en props op maat. Grote onderdelen splitsen we slim met paspennen zodat je ze naadloos kunt monteren, schuren en spuiten.
+                            </p>
+                        </div>
+                        <button type="button" onclick="openCustomModelModal()" class="mt-5 text-sm font-semibold text-slate-900 hover:underline inline-flex items-center gap-1">
+                            <span>Upload cosplay .STL</span>
+                            <span>&rarr;</span>
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center mb-4">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-900">Prototyping &amp; Kleine Series</h2>
+                            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                                Snel een functioneel onderdeel, behuizing, kabelclip of relatiegeschenk met bedrijfslogo nodig? Wij denken mee over wanddikte, infill en materiaalkeuze.
+                            </p>
+                        </div>
+                        <button type="button" onclick="switchPage('pagina-3')" class="mt-5 text-sm font-semibold text-slate-900 hover:underline inline-flex items-center gap-1">
+                            <span>Vraag zakelijke offerte aan</span>
+                            <span>&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Materialen Gids -->
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6">Beschikbare Filament Materialen</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="rounded-2xl border border-slate-200 p-6 bg-white">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-base font-bold text-slate-900">PLA / PLA+ (Matte &amp; Silk)</span>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-900 text-white">Meest gekozen</span>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Milieuvriendelijk biopolymeer met haarscherpe oppervlaktekwaliteit en levendige kleuren. Perfect voor displays, sleutelhangers, miniaturen en cosplay props.
+                            </p>
+                            <ul class="text-xs text-slate-600 space-y-1.5 border-t border-slate-100 pt-3">
+                                <li>• Temperatuurbestendig tot ca. 55 °C</li>
+                                <li>• Zeer strakke laaglijnen (0.08 – 0.20 mm)</li>
+                                <li>• Verkrijgbaar in Zwart, Wit, Rood, Kobaltblauw &amp; Goud</li>
+                            </ul>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 p-6 bg-white">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-base font-bold text-slate-900">PETG (Extra Sterk)</span>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">Functioneel</span>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Slagvast, licht flexibel en goed bestand tegen vocht en hogere temperaturen. Ideaal voor mechanische onderdelen, muurbeugels en gebruik in de auto of tuin.
+                            </p>
+                            <ul class="text-xs text-slate-600 space-y-1.5 border-t border-slate-100 pt-3">
+                                <li>• Temperatuurbestendig tot ca. 75 °C</li>
+                                <li>• Hoge treksterkte en chemische bestendigheid</li>
+                                <li>• Uitstekend voor heavy-duty beugels &amp; behuizingen</li>
+                            </ul>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 p-6 bg-white">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-base font-bold text-slate-900">TPU 95A (Flexibel)</span>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">Buigzaam</span>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Rubberachtig, slijtvast filament dat buigt zonder te breken. Geschikt voor beschermranden, cosplay-banden, dempers en antislip-voetjes.
+                            </p>
+                            <ul class="text-xs text-slate-600 space-y-1.5 border-t border-slate-100 pt-3">
+                                <li>• Extreem schok- en stootabsorberend</li>
+                                <li>• Veert altijd terug in oorspronkelijke vorm</li>
+                                <li>• Ideaal voor wearables en beschermhoezen</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Studio Specificaties Banner -->
+                <div class="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <h3 class="text-xl sm:text-2xl font-bold">Technische Print-specificaties</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Bouwvolume tot <strong class="text-white">256 × 256 × 256 mm</strong> uit één stuk • Multi-color printen tot 4 kleuren per plaat • Laagresolutie van <strong class="text-white">0.08 mm</strong> tot <strong class="text-white">0.28 mm</strong>.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openCustomModelModal()"
+                        class="shrink-0 px-6 py-3.5 rounded-xl bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-colors"
+                    >
+                        Direct 3D-model uploaden
+                    </button>
+                </div>
+
             </div>
         </section>
 
         <!-- =================================================================
-             PAGINA 3 (Volledig leeg wit canvas)
+             PAGINA 3: OVER ONS & CONTACT
              ================================================================= -->
         <section id="pagina-3" class="page-section hidden w-full">
-            <div class="bg-white min-h-[calc(100vh-4rem)] max-w-6xl mx-auto px-6 py-12">
-                <!-- INHOUD PAGINA 3 -->
+            <div class="bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
                 
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+                    
+                    <!-- Linkerkolom: Bedrijfsverhaal + Veelgestelde vragen -->
+                    <div class="lg:col-span-6 space-y-8">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+                                Over 3Displays
+                            </span>
+                            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                                Van digitaal ontwerp naar tastbaar resultaat
+                            </h1>
+                            <p class="mt-3 text-base text-slate-600 leading-relaxed">
+                                3Displays is opgericht met één duidelijke missie: hoogwaardig 3D-printen toegankelijk maken voor iedereen. Wat begon met het ontwerpen van strakke displays en gepersonaliseerde accessoires, is uitgegroeid tot een complete 3D-printstudio voor gamers, cosplayers, verzamelaars en bedrijven.
+                            </p>
+                            <p class="mt-3 text-base text-slate-600 leading-relaxed">
+                                Elke print wordt in onze eigen studio geproduceerd op gekalibreerde Bambu Lab A1-systemen, handmatig gecontroleerd op afwerking en zorgvuldig verpakt verzonden.
+                            </p>
+                        </div>
+
+                        <!-- Bedrijfsgegevens kaarten -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">E-mail &amp; Support</p>
+                                <p class="text-sm font-bold text-slate-900 mt-1">info@3displays.nl</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Reactie op werkdagen binnen 24 uur</p>
+                            </div>
+                            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Productie &amp; Verzending</p>
+                                <p class="text-sm font-bold text-slate-900 mt-1">Maandag t/m Zaterdag</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Verzending via PostNL of afhalen</p>
+                            </div>
+                        </div>
+
+                        <!-- Veelgestelde vragen (FAQ Accordion) -->
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900 mb-4">Veelgestelde vragen</h2>
+                            <div class="space-y-3" id="faq-list">
+                                <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                                    <button type="button" onclick="toggleFaq(0)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-slate-900 hover:bg-slate-50 transition-colors">
+                                        <span>Hoe snel wordt mijn bestelling geprint en verzonden?</span>
+                                        <span id="faq-icon-0" class="text-slate-400 font-bold text-lg leading-none">+</span>
+                                    </button>
+                                    <div id="faq-answer-0" class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                                        Standaard prints en gepersonaliseerde sleutelhangers worden binnen 1 tot 2 werkdagen geprint en verzonden. Bij grote maatwerk- of cosplay-opdrachten ontvang je vooraf een exacte levertijd.
+                                    </div>
+                                </div>
+
+                                <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                                    <button type="button" onclick="toggleFaq(1)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-slate-900 hover:bg-slate-50 transition-colors">
+                                        <span>Ik heb zelf geen 3D-bestand, kunnen jullie iets ontwerpen?</span>
+                                        <span id="faq-icon-1" class="text-slate-400 font-bold text-lg leading-none">+</span>
+                                    </button>
+                                    <div id="faq-answer-1" class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                                        Zeker! Stuur ons via het formulier hiernaast je schets, afmetingen of idee. Wij maken een 3D-CAD ontwerp op maat en sturen eerst een digitale preview voordat we gaan printen.
+                                    </div>
+                                </div>
+
+                                <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                                    <button type="button" onclick="toggleFaq(2)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-slate-900 hover:bg-slate-50 transition-colors">
+                                        <span>Kunnen jullie meerdere kleuren in één print verwerken?</span>
+                                        <span id="faq-icon-2" class="text-slate-400 font-bold text-lg leading-none">+</span>
+                                    </button>
+                                    <div id="faq-answer-2" class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                                        Ja, met ons AMS multi-color systeem kunnen we tot 4 kleuren strak in één model combineren — ideaal voor logo's, tekst op sleutelhangers en gedetailleerde displays.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rechterkolom: Werkend Contact- & Offerteformulier -->
+                    <div class="lg:col-span-6">
+                        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 shadow-xs">
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                                Neem contact op of vraag een offerte aan
+                            </h2>
+                            <p class="mt-1.5 text-sm text-slate-600">
+                                Heb je een vraag over een product, levertijd of een custom 3D-ontwerp? Stuur ons direct een bericht.
+                            </p>
+
+                            <!-- Succesmelding na verzenden -->
+                            <div id="contact-success-box" class="hidden mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-base text-emerald-800">
+                                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span>Bericht ontvangen!</span>
+                                </div>
+                                <p id="contact-success-text" class="text-sm text-emerald-800 leading-relaxed"></p>
+                                <button
+                                    type="button"
+                                    onclick="resetContactForm()"
+                                    class="mt-2 inline-flex items-center px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors"
+                                >
+                                    Nog een bericht sturen
+                                </button>
+                            </div>
+
+                            <form id="contact-form" onsubmit="submitContactForm(event)" class="mt-6 space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                            Jouw naam *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="contact-name"
+                                            required
+                                            placeholder="Bijv. Sam de Vries"
+                                            class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label for="contact-email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                            E-mailadres *
+                                        </label>
+                                        <input
+                                            type="email"
+                                            id="contact-email"
+                                            required
+                                            placeholder="naam@voorbeeld.nl"
+                                            class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                                        >
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="contact-subject" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                        Onderwerp
+                                    </label>
+                                    <select
+                                        id="contact-subject"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
+                                    >
+                                        <option value="Custom 3D-ontwerp / Offerte">Custom 3D-ontwerp / Offerte</option>
+                                        <option value="Vraag over een webshop product">Vraag over een webshop product</option>
+                                        <option value="Vraag over mijn bestelling">Vraag over mijn bestelling</option>
+                                        <option value="Zakelijke samenwerking / Kleine serie">Zakelijke samenwerking / Kleine serie</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="contact-message" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                        Je bericht of wensen *
+                                    </label>
+                                    <textarea
+                                        id="contact-message"
+                                        rows="4"
+                                        required
+                                        placeholder="Vertel ons wat je wilt laten printen, gewenste afmetingen, kleuren of aantal..."
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                                    ></textarea>
+                                </div>
+
+                                <p id="contact-error" class="hidden text-xs font-semibold text-red-600"></p>
+
+                                <button
+                                    type="submit"
+                                    class="w-full py-3.5 px-6 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition-all"
+                                >
+                                    Bericht versturen naar 3Displays
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </section>
 
     </main>
+
+    <!-- =====================================================================
+         BEDRIJFSFOOTER
+         ===================================================================== -->
+    <footer class="w-full border-t border-slate-200 bg-slate-50 text-slate-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-200/80">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <img
+                            src="https://i.imgur.com/a9MxztG.png"
+                            alt="3Displays Logo"
+                            class="h-8 w-auto object-contain"
+                            onerror="this.classList.add('hidden');"
+                        >
+                        <span class="text-lg font-bold text-slate-900">3Displays</span>
+                    </div>
+                    <p class="mt-3 text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                        3Displays 3D prints anything. Displays, Cosplays. Any plays sent right to your place. Let us print anything your heart 3Desires.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Navigatie</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><button type="button" onclick="switchPage('pagina-1')" class="hover:text-slate-900 transition-colors">Webshop &amp; Kant-en-klare prints</button></li>
+                        <li><button type="button" onclick="openCustomModelModal()" class="hover:text-slate-900 transition-colors">Eigen 3D-model uploaden (.STL/.OBJ)</button></li>
+                        <li><button type="button" onclick="switchPage('pagina-2')" class="hover:text-slate-900 transition-colors">Diensten &amp; Materialen</button></li>
+                        <li><button type="button" onclick="switchPage('pagina-3')" class="hover:text-slate-900 transition-colors">Over Ons &amp; Contact</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Klantenservice</h3>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-500">
+                        <li>E-mail: <span class="text-slate-800 font-medium">info@3displays.nl</span></li>
+                        <li>Verzending: <span class="text-slate-800 font-medium">€ 4,95 (Gratis vanaf € 35,-)</span></li>
+                        <li>Levertijd: <span class="text-slate-800 font-medium">1–3 werkdagen uit eigen studio</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+                <p>&copy; 2026 3Displays. Alle rechten voorbehouden.</p>
+                <p>Geprint met precisie op Bambu Lab A1</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         SUBTIELE TOAST MELDING BIJ TOEVOEGEN AAN WINKELWAGEN
+         ===================================================================== -->
+    <div
+        id="toast-notification"
+        class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200"
+        role="status"
+        aria-live="polite"
+    >
+        <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+            </span>
+            <span id="toast-message">Toegevoegd aan winkelwagen</span>
+        </div>
+    </div>
 
     <!-- =====================================================================
          MODAL: STUUR JE EIGEN 3D-MODEL OP
@@ -336,21 +727,21 @@
         aria-modal="true"
         aria-labelledby="custom-modal-title"
     >
-        <!-- Donkere achtergrond overlay -->
+        <!-- Overlay -->
         <div
             onclick="closeCustomModelModal()"
             class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
         ></div>
 
-        <!-- Modal container -->
+        <!-- Modal kaart -->
         <div class="relative min-h-screen flex items-center justify-center p-4">
             <div class="relative w-full max-w-xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden page-fade">
                 
                 <!-- Modal header -->
-                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
                                 <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                                 <line x1="12" y1="22.08" x2="12" y2="12" />
@@ -361,7 +752,7 @@
                                 Stuur je eigen 3D-model op
                             </h3>
                             <p class="text-xs text-slate-500">
-                                Ondersteund: .STL, .OBJ, .3MF, .STEP
+                                Ondersteunde bestanden: .STL, .OBJ, .3MF, .STEP
                             </p>
                         </div>
                     </div>
@@ -377,10 +768,10 @@
                     </button>
                 </div>
 
-                <!-- Formulier weergave -->
-                <form id="custom-model-form" onsubmit="submitCustomModel(event)" class="p-6 space-y-5">
+                <!-- Upload Formulier -->
+                <form id="custom-model-form" onsubmit="addCustomModelToCart(event)" class="p-6 space-y-5">
                     
-                    <!-- Drag & Drop bestandsupload zone -->
+                    <!-- Drag & Drop / Bestand kiezen -->
                     <div>
                         <label class="block text-sm font-semibold text-slate-800 mb-1.5">
                             1. Kies of sleep je 3D-bestand
@@ -391,7 +782,7 @@
                             ondragover="handleFileDragOver(event)"
                             ondragleave="handleFileDragLeave(event)"
                             ondrop="handleFileDrop(event)"
-                            class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-slate-900 bg-slate-50/60 hover:bg-slate-50 p-5 text-center transition-colors"
+                            class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-slate-900 bg-slate-50/70 hover:bg-slate-50 p-5 text-center transition-colors"
                         >
                             <input
                                 type="file"
@@ -405,17 +796,17 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                                 </svg>
                                 <p class="text-sm font-medium text-slate-800">
-                                    Klik om een bestand te kiezen of sleep het hierheen
+                                    Klik om een 3D-bestand te kiezen of sleep het hierheen
                                 </p>
                                 <p class="text-xs text-slate-500 mt-1">
-                                    Maximaal 100 MB (.STL, .OBJ, .3MF, .STEP)
+                                    .STL, .OBJ, .3MF of .STEP (max. 100 MB)
                                 </p>
                             </div>
 
-                            <!-- Geselecteerd bestand info -->
+                            <!-- Geselecteerd bestand -->
                             <div id="drop-zone-selected" class="hidden flex items-center justify-between gap-3 text-left bg-white p-3 rounded-xl border border-slate-200">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xs uppercase" id="selected-file-ext">
+                                    <div id="selected-file-ext" class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 font-bold text-xs uppercase">
                                         STL
                                     </div>
                                     <div class="min-w-0">
@@ -425,57 +816,39 @@
                                         <p id="selected-file-size" class="text-xs text-slate-500">
                                             0.0 MB
                                         </p>
+                                        <p id="selected-file-dimensions" class="hidden text-[11px] font-medium text-emerald-700 mt-0.5"></p>
                                     </div>
                                 </div>
-                                <span class="text-xs font-medium text-slate-600 underline shrink-0">
+                                <span class="text-xs font-semibold text-slate-700 underline shrink-0">
                                     Wijzigen
                                 </span>
                             </div>
                         </div>
-                        <p id="file-error-msg" class="hidden mt-1.5 text-xs font-medium text-red-600">
-                            Selecteer eerst een geldig 3D-bestand (.stl, .obj, .3mf of .step).
+                        <p id="file-error-msg" class="hidden mt-1.5 text-xs font-semibold text-red-600">
+                            Upload eerst een geldig 3D-bestand (.stl, .obj, .3mf of .step).
                         </p>
                     </div>
 
-                    <!-- Automatische prijs- & printtijdindicatie -->
-                    <div class="rounded-xl bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between gap-4">
+                    <!-- Materiaal, Filament kleur & Infill percentage -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                         <div>
-                            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">
-                                Directe Prijs- &amp; Tijdindicatie
-                            </p>
-                            <p id="estimate-time" class="text-sm text-slate-200 mt-0.5">
-                                Geschatte printtijd: ~2 uur 15 min
-                            </p>
-                        </div>
-                        <div class="text-right">
-                            <span id="estimate-price" class="text-xl sm:text-2xl font-bold">
-                                € 14,50
-                            </span>
-                            <p class="text-[11px] text-slate-400">incl. btw</p>
-                        </div>
-                    </div>
-
-                    <!-- Materiaal, Kleur & Printkwaliteit -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label for="custom-material" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Materiaal
+                            <label for="custom-material" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                2. Materiaal
                             </label>
                             <select
                                 id="custom-material"
                                 onchange="updateCustomEstimate()"
                                 class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
                             >
-                                <option value="PLA Standaard" data-mult="1">PLA Standaard</option>
-                                <option value="PETG Extra Sterk" data-mult="1.2">PETG Extra Sterk</option>
-                                <option value="TPU Flexibel" data-mult="1.35">TPU Flexibel</option>
-                                <option value="Silk PLA" data-mult="1.25">Silk PLA</option>
+                                <option value="PLA+" data-mult="1">PLA+ (Standaard)</option>
+                                <option value="PETG" data-mult="1.15">PETG (Extra Sterk)</option>
+                                <option value="TPU 95A" data-mult="1.25">TPU 95A (Flexibel)</option>
                             </select>
                         </div>
 
                         <div>
-                            <label for="custom-color" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Filament kleur
+                            <label for="custom-color" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                3. Filament kleur
                             </label>
                             <select
                                 id="custom-color"
@@ -490,62 +863,54 @@
                         </div>
 
                         <div>
-                            <label for="custom-quality" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Printkwaliteit
+                            <label for="custom-infill" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                4. Infill sterkte
                             </label>
                             <select
-                                id="custom-quality"
+                                id="custom-infill"
                                 onchange="updateCustomEstimate()"
                                 class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
                             >
-                                <option value="0.20mm Standaard" data-mult="1">0.20mm Standaard</option>
-                                <option value="0.12mm Ultra Detail" data-mult="1.3">0.12mm Ultra Detail</option>
+                                <option value="15% Infill (Standaard)" data-mult="1">15% (Standaard)</option>
+                                <option value="25% Infill (Extra Stevig)" data-mult="1.2">25% (Stevig)</option>
+                                <option value="50% Infill (Heavy Duty)" data-mult="1.45">50% (Heavy Duty)</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Contactgegevens & Opmerkingen -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="custom-sender-name" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Jouw naam *
-                            </label>
-                            <input
-                                type="text"
-                                id="custom-sender-name"
-                                required
-                                placeholder="Bijv. Sam de Vries"
-                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
-                            >
-                        </div>
-                        <div>
-                            <label for="custom-sender-email" class="block text-xs font-semibold text-slate-700 mb-1">
-                                E-mailadres *
-                            </label>
-                            <input
-                                type="email"
-                                id="custom-sender-email"
-                                required
-                                placeholder="sam@voorbeeld.nl"
-                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
-                            >
-                        </div>
-                    </div>
-
+                    <!-- Optionele opmerkingen -->
                     <div>
-                        <label for="custom-notes" class="block text-xs font-semibold text-slate-700 mb-1">
-                            Extra instructies (optioneel)
+                        <label for="custom-notes" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            5. Extra opmerkingen (optioneel)
                         </label>
                         <textarea
                             id="custom-notes"
                             rows="2"
-                            placeholder="Bijv. gewenste afmetingen, infill percentage of opmerkingen..."
+                            placeholder="Bijv. gewenste schaal, afmetingen of speciale wensen..."
                             class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
                         ></textarea>
                     </div>
 
+                    <!-- Directe prijs- & printtijdindicatie -->
+                    <div class="rounded-2xl bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">
+                                Prijs- &amp; Printtijdindicatie
+                            </p>
+                            <p id="estimate-time" class="text-sm text-slate-200 mt-0.5">
+                                Geschatte printtijd: ~55 min
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <span id="estimate-price" class="text-xl sm:text-2xl font-bold">
+                                € 7,50
+                            </span>
+                            <p class="text-[11px] text-slate-400">incl. btw</p>
+                        </div>
+                    </div>
+
                     <!-- Actieknoppen -->
-                    <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-2">
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-1">
                         <button
                             type="button"
                             onclick="closeCustomModelModal()"
@@ -557,71 +922,43 @@
                             type="submit"
                             class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
                         >
-                            Model versturen
+                            Toevoegen aan winkelwagen
                         </button>
                     </div>
                 </form>
-
-                <!-- Bevestigingsscherm na verzenden -->
-                <div id="custom-model-success" class="hidden p-8 text-center space-y-4">
-                    <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h4 class="text-xl font-bold text-slate-900">
-                            Model succesvol ontvangen!
-                        </h4>
-                        <p id="custom-success-summary" class="text-sm text-slate-600 mt-1.5 max-w-md mx-auto">
-                            Bedankt! We hebben je 3D-bestand gecontroleerd en sturen binnen enkele uren een bevestiging naar je e-mail.
-                        </p>
-                    </div>
-                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                        <button
-                            type="button"
-                            onclick="resetCustomModelModal()"
-                            class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                            Nog een model uploaden
-                        </button>
-                        <button
-                            type="button"
-                            onclick="closeCustomModelModal()"
-                            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
-                        >
-                            Terug naar 3Displays
-                        </button>
-                    </div>
-                </div>
 
             </div>
         </div>
     </div>
 
     <!-- =====================================================================
-         SLIDE-OVER WINKELWAGEN DRAWER
+         5. WINKELWAGEN & CHECKOUT SLIDE-OVER DRAWER
          ===================================================================== -->
     <div
         id="cart-drawer"
         class="hidden fixed inset-0 z-50 overflow-hidden"
         role="dialog"
         aria-modal="true"
-        aria-label="Winkelwagen"
+        aria-label="Winkelwagen en afrekenen"
     >
         <div
             onclick="toggleCartDrawer(false)"
             class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
         ></div>
 
-        <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+        <div class="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
             <div class="w-screen max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col">
                 
-                <!-- Drawer header -->
+                <!-- Drawer Header -->
                 <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-slate-900">
-                        Jouw Winkelwagen
-                    </h3>
+                    <div>
+                        <h3 id="cart-drawer-title" class="text-lg font-bold text-slate-900">
+                            Jouw Winkelwagen
+                        </h3>
+                        <p id="cart-drawer-subtitle" class="text-xs text-slate-500">
+                            Controleer je items en rond je bestelling af
+                        </p>
+                    </div>
                     <button
                         type="button"
                         onclick="toggleCartDrawer(false)"
@@ -634,34 +971,164 @@
                     </button>
                 </div>
 
-                <!-- Lijst met winkelwagenitems -->
-                <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
-                    <!-- Wordt dynamisch gevuld -->
-                </div>
-
-                <!-- Checkout bevestiging in drawer -->
-                <div id="cart-checkout-success" class="hidden mx-6 mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
-                    <p class="font-semibold">Bestelling geplaatst!</p>
-                    <p class="text-xs text-emerald-700 mt-0.5">
-                        De Bambu Lab A1 gaat direct voor je aan de slag.
-                    </p>
-                </div>
-
-                <!-- Drawer footer met totaalprijs -->
-                <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-4">
-                    <div class="flex items-center justify-between text-base font-bold text-slate-900">
-                        <span>Totaal</span>
-                        <span id="cart-total-price">€ 0,00</span>
+                <!-- STAP 1: WINKELWAGEN ITEMS -->
+                <div id="cart-step-items" class="flex-1 flex flex-col min-h-0">
+                    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                        <!-- Wordt dynamisch bijgewerkt -->
                     </div>
-                    <button
-                        type="button"
-                        id="checkout-btn"
-                        onclick="checkoutCart()"
-                        disabled
-                        class="w-full py-3.5 px-6 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    >
-                        Bestelling afronden
-                    </button>
+
+                    <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-3">
+                        <div class="flex items-center justify-between text-xs text-slate-600">
+                            <span>Subtotaal</span>
+                            <span id="cart-subtotal-price">€ 0,00</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-600">
+                            <span>Verzendkosten <span class="text-slate-400">(gratis vanaf € 35,-)</span></span>
+                            <span id="cart-shipping-price">€ 0,00</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-base font-bold text-slate-900">
+                            <span>Totaal (incl. btw)</span>
+                            <span id="cart-total-price">€ 0,00</span>
+                        </div>
+                        <button
+                            type="button"
+                            id="checkout-btn"
+                            onclick="setCartStep('details')"
+                            disabled
+                            class="w-full py-3.5 px-6 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        >
+                            Verder naar gegevens
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STAP 2: KLANT- & BEZORGGEGEVENS -->
+                <form id="cart-step-details" onsubmit="submitOrder(event)" class="hidden flex-1 flex flex-col min-h-0">
+                    <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                        <button
+                            type="button"
+                            onclick="setCartStep('items')"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                        >
+                            <span>&larr;</span>
+                            <span>Terug naar winkelwagen</span>
+                        </button>
+
+                        <!-- Bezorgmethode -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Bezorgmethode
+                            </label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer rounded-xl border border-slate-200 p-3 has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50 transition-colors">
+                                    <input type="radio" name="delivery-method" value="shipping" checked onchange="toggleAddressFields()" class="sr-only">
+                                    <p class="text-xs font-bold text-slate-900">Verzending</p>
+                                    <p id="shipping-option-sub" class="text-[11px] text-slate-500 mt-0.5">€ 4,95 (PostNL)</p>
+                                </label>
+                                <label class="cursor-pointer rounded-xl border border-slate-200 p-3 has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50 transition-colors">
+                                    <input type="radio" name="delivery-method" value="pickup" onchange="toggleAddressFields()" class="sr-only">
+                                    <p class="text-xs font-bold text-slate-900">Afhalen</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Gratis (op afspraak)</p>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="order-name" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Volledige naam *
+                            </label>
+                            <input type="text" id="order-name" required placeholder="Voor- en achternaam" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900">
+                        </div>
+
+                        <div>
+                            <label for="order-email" class="block text-xs font-semibold text-slate-700 mb-1">
+                                E-mailadres voor orderbevestiging *
+                            </label>
+                            <input type="email" id="order-email" required placeholder="naam@voorbeeld.nl" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900">
+                        </div>
+
+                        <div id="shipping-address-fields" class="space-y-3">
+                            <div>
+                                <label for="order-street" class="block text-xs font-semibold text-slate-700 mb-1">
+                                    Straat en huisnummer *
+                                </label>
+                                <input type="text" id="order-street" required placeholder="Bijv. Printerlaan 12" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="order-zip" class="block text-xs font-semibold text-slate-700 mb-1">
+                                        Postcode *
+                                    </label>
+                                    <input type="text" id="order-zip" required placeholder="1234 AB" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900">
+                                </div>
+                                <div>
+                                    <label for="order-city" class="block text-xs font-semibold text-slate-700 mb-1">
+                                        Plaats *
+                                    </label>
+                                    <input type="text" id="order-city" required placeholder="Amsterdam" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-slate-900">
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="order-form-error" class="hidden text-xs font-semibold text-red-600"></p>
+                    </div>
+
+                    <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-3">
+                        <div class="flex items-center justify-between text-base font-bold text-slate-900">
+                            <span>Te betalen totaal</span>
+                            <span id="checkout-final-total">€ 0,00</span>
+                        </div>
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 px-6 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors"
+                        >
+                            Definitief bestellen
+                        </button>
+                    </div>
+                </form>
+
+                <!-- STAP 3: ORDERBEVESTIGING -->
+                <div id="cart-step-confirmed" class="hidden flex-1 flex flex-col min-h-0">
+                    <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                        <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                            <div class="flex items-center gap-2.5 font-bold text-base text-emerald-800">
+                                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <span>Bestelling bevestigd!</span>
+                            </div>
+                            <p class="text-xs text-emerald-800 mt-2 leading-relaxed">
+                                Bedankt voor je bestelling bij 3Displays. Onze Bambu Lab A1 gaat direct voor je aan de slag!
+                            </p>
+                            <div class="mt-3 pt-3 border-t border-emerald-200/80 flex items-center justify-between text-xs">
+                                <span class="text-emerald-700 font-medium">Ordernummer:</span>
+                                <span id="confirmed-order-number" class="font-mono font-bold text-emerald-950">#3D-2026-0000</span>
+                            </div>
+                        </div>
+
+                        <div id="confirmed-order-summary" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 space-y-2">
+                            <!-- Wordt gevuld na plaatsen van bestelling -->
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-2.5">
+                        <button
+                            type="button"
+                            onclick="copyOrderSummary()"
+                            class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-colors"
+                        >
+                            Kopieer orderoverzicht
+                        </button>
+                        <button
+                            type="button"
+                            onclick="toggleCartDrawer(false)"
+                            class="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors"
+                        >
+                            Verder winkelen
+                        </button>
+                    </div>
                 </div>
 
             </div>
@@ -669,10 +1136,10 @@
     </div>
 
     <!-- =====================================================================
-         JAVASCRIPT VOOR PAGINA-NAVIGATIE, CARROUSEL, WINKELWAGEN & 3D-UPLOAD
+         JAVASCRIPT LOGICA (VOLLEDIG ZONDER FOUTEN, DIRECT UITGEVOERD ONDERAAN BODY)
          ===================================================================== -->
     <script>
-        // Beschikbare filament kleuren
+        // 5 Beschikbare filament kleuren
         const FILAMENT_COLORS = [
             { name: 'Zwart', hex: '#1e293b', border: '#0f172a' },
             { name: 'Wit', hex: '#f8fafc', border: '#cbd5e1' },
@@ -681,207 +1148,230 @@
             { name: 'Goud', hex: '#d97706', border: '#b45309' }
         ];
 
-        // 6 Kant-en-klare 3D-print producten
+        // 6 Kant-en-klare 3D-prints
         const PRODUCTS = [
             {
                 id: 'sleutelhanger',
                 title: 'Sleutelhanger met jouw naam',
-                price: 6.50,
+                price: 4.95,
                 description: 'Gepersonaliseerde 3D-geprinte sleutelhanger met jouw eigen naam in strak reliëf.',
                 isKeychain: true,
                 selectedColor: 'Kobaltblauw',
-                customName: 'JOUW NAAM'
+                customName: '',
+                hasValidationError: false
             },
             {
                 id: 'koptelefoon-display',
                 title: 'Game & Koptelefoon Display',
-                price: 18.95,
-                description: 'Strakke bureau-standaard voor je gaming headset én controller op één plek.',
+                price: 14.95,
+                description: 'Stevige bureau-standaard voor je gaming headset met antislip voet.',
                 isKeychain: false,
                 selectedColor: 'Zwart'
             },
             {
                 id: 'cosplay-vizier',
                 title: 'Cosplay Vizier & Helm Onderdelen',
-                price: 24.50,
-                description: 'Lichtgewicht, op maat geprint cosplay vizier of pantserstuk met scherpe details.',
+                price: 24.95,
+                description: 'Lichtgewicht, strak afgewerkte 3D-geprinte cosplay armor en helm onderdelen.',
                 isKeychain: false,
                 selectedColor: 'Rood'
             },
             {
-                id: 'zwevende-display',
+                id: 'zwevend-display',
                 title: 'Zwevende Collectible Display',
-                price: 14.00,
-                description: 'Minimalistische zwevende standaard voor figuren, sneakers of verzamelobjecten.',
+                price: 12.50,
+                description: 'Moderne display-sokkel om Funko Pops, actiefiguren of trofeeën te presenteren.',
                 isKeychain: false,
                 selectedColor: 'Wit'
             },
             {
                 id: 'gelede-draak',
-                title: 'Gelede 3D-Draak (Fidget)',
-                price: 12.50,
-                description: 'Flexibele, in één stuk geprinte draak met beweegbare schubben voor op je bureau.',
+                title: 'Gelede 3D-Draak',
+                price: 16.95,
+                description: 'Volledig beweegbare print-in-place draak met gedetailleerde schubben.',
                 isKeychain: false,
                 selectedColor: 'Goud'
             },
             {
                 id: 'bureau-organizer',
                 title: 'Modulaire Bureau Organizer',
-                price: 15.00,
-                description: 'Honingraat pennenbak en kabelhouder die je eindeloos kunt uitbreiden.',
+                price: 11.50,
+                description: 'Houd pennen, SD-kaarten en USB-sticks netjes geordend op je bureau.',
                 isKeychain: false,
                 selectedColor: 'Zwart'
             }
         ];
 
-        // Winkelwagen state
+        // Staat van winkelwagen en model-upload
         let cart = [];
         let uploadedModelFile = null;
-        let currentEstimatedPrice = 14.50;
+        let analyzedStlStats = null;
+        let currentEstimatedPrice = 7.50;
+        let lastConfirmedOrderText = '';
+        let toastTimer = null;
+
+        // Laad eventueel opgeslagen winkelwagen uit localStorage
+        try {
+            const savedCart = localStorage.getItem('3displays_cart_v1');
+            if (savedCart) {
+                const parsed = JSON.parse(savedCart);
+                if (Array.isArray(parsed)) cart = parsed;
+            }
+        } catch (e) {
+            cart = [];
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem('3displays_cart_v1', JSON.stringify(cart));
+            } catch (e) {
+                // Negeer opslagbeperkingen in private mode
+            }
+        }
 
         /**
-         * Formatteert een bedrag naar Nederlandse euro-notatie (€ 6,50)
+         * Formatteert een getal netjes als Nederlandse Euro-prijs
          */
         function formatEuro(amount) {
             return '€ ' + amount.toFixed(2).replace('.', ',');
         }
 
         /**
-         * Geeft de hex-kleur terug op basis van de kleurnaam
-         */
-        function getColorHex(colorName) {
-            const found = FILAMENT_COLORS.find(c => c.name === colorName);
-            return found ? found.hex : '#1e293b';
-        }
-
-        /**
-         * Genereert een strakke inline SVG-illustratie voor elk 3D-print product
-         */
-        function getProductSvg(product) {
-            const fillHex = getColorHex(product.selectedColor);
-            const isLight = product.selectedColor === 'Wit';
-            const strokeHex = isLight ? '#64748b' : '#0f172a';
-            const textFill = isLight ? '#0f172a' : '#ffffff';
-
-            switch (product.id) {
-                case 'sleutelhanger': {
-                    const displayText = (product.customName || 'JOUW NAAM').toUpperCase();
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="3D Sleutelhanger preview">
-                            <!-- Metalen sleutelring -->
-                            <circle cx="42" cy="75" r="20" fill="none" stroke="#94a3b8" stroke-width="5"/>
-                            <circle cx="42" cy="75" r="16" fill="none" stroke="#cbd5e1" stroke-width="2"/>
-                            <rect x="56" y="70" width="18" height="10" rx="5" fill="#94a3b8"/>
-                            <!-- 3D Geprinte sleutelhanger body -->
-                            <rect x="68" y="45" width="184" height="60" rx="30" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5"/>
-                            <!-- Binnenste 3D reliëfrand -->
-                            <rect x="75" y="52" width="170" height="46" rx="23" fill="none" stroke="${textFill}" stroke-opacity="0.35" stroke-width="1.5"/>
-                            <!-- Oogje links -->
-                            <circle cx="92" cy="75" r="6" fill="#f8fafc" stroke="${strokeHex}" stroke-width="2"/>
-                            <!-- Live gegraveerde naam -->
-                            <text id="keychain-svg-text" x="168" y="81" text-anchor="middle" fill="${textFill}" font-family="Inter, sans-serif" font-weight="700" font-size="16" letter-spacing="1.2">
-                                ${escapeHtml(displayText)}
-                            </text>
-                        </svg>
-                    `;
-                }
-                case 'koptelefoon-display':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Game en Koptelefoon Display">
-                            <!-- Voetplaat -->
-                            <polygon points="65,128 215,128 200,116 80,116" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <!-- Verticale draagarm -->
-                            <path d="M132 116 L142 36 L154 36 L146 116 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <!-- Bovenste headset houder -->
-                            <path d="M114 34 Q148 22 180 34 L174 44 Q148 34 120 44 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <!-- Subtiele headset lijn -->
-                            <path d="M112 46 C106 72 114 88 124 88 M182 46 C188 72 180 88 170 88" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4 3"/>
-                            <!-- Controller haak vooraan -->
-                            <path d="M148 82 L178 82 L184 94 L148 94 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                        </svg>
-                    `;
-                case 'cosplay-vizier':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Cosplay Vizier">
-                            <!-- Helm / pantser buitenkant -->
-                            <path d="M84 96 L94 42 L140 26 L186 42 L196 96 L168 122 L112 122 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5" stroke-linejoin="round"/>
-                            <!-- Vizier opening -->
-                            <polygon points="98,64 140,74 182,64 174,86 140,94 106,86" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-                            <!-- Details op wangplaten -->
-                            <line x1="112" y1="104" x2="132" y2="110" stroke="${textFill}" stroke-opacity="0.5" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="168" y1="104" x2="148" y2="110" stroke="${textFill}" stroke-opacity="0.5" stroke-width="2.5" stroke-linecap="round"/>
-                        </svg>
-                    `;
-                case 'zwevende-display':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Zwevende Collectible Display">
-                            <!-- Basis en zwevende arm -->
-                            <rect x="75" y="118" width="90" height="10" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <path d="M92 118 L92 78 L195 78 L195 88 L104 88 L104 118 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2" stroke-linejoin="round"/>
-                            <!-- Collectible kubus op het zwevende plateau -->
-                            <polygon points="154,32 182,46 154,60 126,46" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
-                            <polygon points="126,46 154,60 154,76 126,62" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
-                            <polygon points="182,46 154,60 154,76 182,62" fill="#94a3b8" stroke="#475569" stroke-width="1.8"/>
-                        </svg>
-                    `;
-                case 'gelede-draak':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Gelede 3D Draak">
-                            <!-- Gelede segmenten in S-bocht -->
-                            <g stroke="${strokeHex}" stroke-width="2" fill="${fillHex}">
-                                <circle cx="66" cy="96" r="8"/>
-                                <circle cx="82" cy="104" r="10"/>
-                                <circle cx="101" cy="102" r="11"/>
-                                <circle cx="118" cy="90" r="12"/>
-                                <circle cx="132" cy="74" r="13"/>
-                                <circle cx="148" cy="60" r="13"/>
-                                <circle cx="167" cy="54" r="12"/>
-                                <circle cx="186" cy="58" r="11"/>
-                                <!-- Drakenkop & hoorns -->
-                                <polygon points="194,48 224,54 218,68 192,66"/>
-                                <polyline points="196,48 184,32 204,46"/>
-                            </g>
-                            <circle cx="210" cy="56" r="2" fill="${textFill}"/>
-                        </svg>
-                    `;
-                case 'bureau-organizer':
-                default:
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Modulaire Bureau Organizer">
-                            <!-- Achterste hoge zeshoekige module -->
-                            <polygon points="116,32 142,20 168,32 168,118 142,130 116,118" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <polygon points="116,32 142,20 168,32 142,44" fill="${textFill}" fill-opacity="0.2" stroke="${strokeHex}" stroke-width="1.5"/>
-                            <!-- Linker middelhoge module -->
-                            <polygon points="84,56 110,44 136,56 136,122 110,134 84,122" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <polygon points="84,56 110,44 136,56 110,68" fill="${textFill}" fill-opacity="0.2" stroke="${strokeHex}" stroke-width="1.5"/>
-                            <!-- Rechter lage module -->
-                            <polygon points="148,74 174,62 200,74 200,122 174,134 148,122" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <polygon points="148,74 174,62 200,74 174,86" fill="${textFill}" fill-opacity="0.2" stroke="${strokeHex}" stroke-width="1.5"/>
-                        </svg>
-                    `;
-            }
-        }
-
-        /**
-         * Veilige HTML-escaping voor gebruikersinvoer op de sleutelhanger
+         * Veilige HTML escaping voor gebruikersinvoer (zoals sleutelhangernaam of bestandsnaam)
          */
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         /**
-         * Rendert alle productkaarten in de horizontale carrousel
+         * Schakelt tussen Pagina 1, Pagina 2 en Pagina 3
          */
-        function renderProducts() {
-            const container = document.getElementById('product-carousel');
-            if (!container) return;
+        function switchPage(pageId) {
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(section => {
+                section.classList.add('hidden');
+            });
 
-            container.innerHTML = PRODUCTS.map((product) => {
-                const colorButtons = FILAMENT_COLORS.map((color) => {
+            const targetSection = document.getElementById(pageId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.classList.remove('page-fade');
+                void targetSection.offsetWidth;
+                targetSection.classList.add('page-fade');
+            }
+
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                const isActive = tab.id === 'tab-' + pageId;
+                if (isActive) {
+                    tab.setAttribute('aria-current', 'page');
+                    tab.classList.remove('font-medium', 'text-slate-500', 'border-transparent', 'hover:border-slate-300');
+                    tab.classList.add('font-semibold', 'text-slate-900', 'border-slate-900');
+                } else {
+                    tab.removeAttribute('aria-current');
+                    tab.classList.remove('font-semibold', 'text-slate-900', 'border-slate-900');
+                    tab.classList.add('font-medium', 'text-slate-500', 'border-transparent', 'hover:border-slate-300');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Genereert een strakke, kleurgecoördineerde inline SVG-illustratie per product
+         */
+        function getProductSvg(product) {
+            const colorObj = FILAMENT_COLORS.find(c => c.name === product.selectedColor) || FILAMENT_COLORS[0];
+            const fillHex = colorObj.hex;
+            const strokeHex = colorObj.name === 'Wit' ? '#64748b' : colorObj.border;
+            const contrastText = colorObj.name === 'Wit' ? '#0f172a' : '#ffffff';
+
+            switch (product.id) {
+                case 'sleutelhanger': {
+                    const trimmed = (product.customName || '').trim();
+                    const hasName = trimmed.length > 0;
+                    const displayLabel = hasName ? trimmed.toUpperCase() : 'JOUW NAAM';
+                    const textOpacity = hasName ? '1' : '0.45';
+                    return `
+                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="3D Sleutelhanger preview">
+                            <circle cx="42" cy="75" r="20" fill="none" stroke="#94a3b8" stroke-width="5"/>
+                            <circle cx="42" cy="75" r="16" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                            <rect x="56" y="70" width="18" height="10" rx="5" fill="#94a3b8"/>
+                            <rect x="68" y="45" width="184" height="60" rx="30" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5"/>
+                            <rect x="75" y="52" width="170" height="46" rx="23" fill="none" stroke="${contrastText}" stroke-opacity="0.35" stroke-width="1.5"/>
+                            <circle cx="92" cy="75" r="6" fill="#f8fafc" stroke="${strokeHex}" stroke-width="2"/>
+                            <text id="keychain-svg-text" x="168" y="81" text-anchor="middle" fill="${contrastText}" fill-opacity="${textOpacity}" font-family="Inter, sans-serif" font-weight="700" font-size="16" letter-spacing="1.2">
+                                ${escapeHtml(displayLabel)}
+                            </text>
+                        </svg>
+                    `;
+                }
+                case 'koptelefoon-display':
+                    return `
+                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Koptelefoon display">
+                            <ellipse cx="140" cy="130" rx="58" ry="10" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
+                            <rect x="133" y="42" width="14" height="88" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
+                            <path d="M106 42 Q140 28 174 42 L168 54 Q140 42 112 54 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
+                            <path d="M98 62 C98 22, 182 22, 182 62" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                            <rect x="88" y="56" width="16" height="32" rx="8" fill="#64748b"/>
+                            <rect x="176" y="56" width="16" height="32" rx="8" fill="#64748b"/>
+                        </svg>
+                    `;
+                case 'cosplay-vizier':
+                    return `
+                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Cosplay vizier">
+                            <path d="M88 92 C88 38, 192 38, 192 92 L182 124 L140 134 L98 124 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M100 76 L140 86 L180 76 L174 96 L140 104 L106 96 Z" fill="#0f172a"/>
+                            <path d="M140 38 L140 76" stroke="${contrastText}" stroke-opacity="0.45" stroke-width="3"/>
+                            <path d="M112 114 L132 119 M168 114 L148 119" stroke="${contrastText}" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    `;
+                case 'zwevend-display':
+                    return `
+                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Zwevend display">
+                            <polygon points="85,125 195,125 180,108 100,108" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M108 108 L108 42 L172 42" fill="none" stroke="${fillHex}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polygon points="140,56 164,70 164,96 140,110 116,96 116,70" fill="#cbd5e1" fill-opacity="0.55" stroke="#64748b" stroke-width="2"/>
+                            <path d="M140 56 L140 110 M116 70 L164 96 M164 70 L116 96" stroke="#64748b" stroke-width="1.5"/>
+                        </svg>
+                    `;
+                case 'gelede-draak':
+                    return `
+                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Gelede 3D-draak">
+                            <path d="M55 95 C80 55, 115 115, 145 75 C170 42, 200 95, 228 68" fill="none" stroke="${fillHex}" stroke-width="16" stroke-linecap="round"/>
+                            <path d="M55 95 C80 55, 115 115, 145 75 C170 42, 200 95, 228 68" fill="none" stroke="${strokeHex}" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+                            <polygon points="222,58 248,66 226,80" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2" stroke-linejoin="round"/>
+                            <polygon points="220,56 212,42 228,54" fill="${fillHex}" stroke="${strokeHex}" stroke-width="1.5"/>
+                            <circle cx="233" cy="65" r="2" fill="${contrastText}"/>
+                        </svg>
+                    `;
+                default:
+                    return `
+                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Bureau organizer">
+                            <rect x="75" y="72" width="130" height="54" rx="8" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5"/>
+                            <rect x="85" y="42" width="44" height="50" rx="6" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
+                            <rect x="136" y="56" width="58" height="36" rx="6" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
+                            <line x1="98" y1="24" x2="104" y2="42" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="114" y1="22" x2="112" y2="42" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    `;
+            }
+        }
+
+        /**
+         * Rendert alle 6 productkaarten in de carrousel
+         */
+        function renderProductCarousel() {
+            const carousel = document.getElementById('product-carousel');
+            if (!carousel) return;
+
+            carousel.innerHTML = PRODUCTS.map(product => {
+                const colorButtons = FILAMENT_COLORS.map(color => {
                     const isSelected = product.selectedColor === color.name;
                     return `
                         <button
@@ -895,32 +1385,36 @@
                     `;
                 }).join('');
 
-                const keychainInputHtml = product.isKeychain ? `
+                const keychainInputSection = product.isKeychain ? `
                     <div class="mt-3">
                         <label for="keychain-name-input" class="block text-xs font-semibold text-slate-700 mb-1">
-                            Jouw naam op de sleutelhanger:
+                            Naam op sleutelhanger:
                         </label>
+                        <p id="keychain-name-error" class="${product.hasValidationError ? '' : 'hidden'} text-red-600 text-xs font-semibold mb-1" role="alert">
+                            Vul je naam in
+                        </p>
                         <input
                             type="text"
                             id="keychain-name-input"
                             maxlength="14"
-                            value="${product.customName === 'JOUW NAAM' ? '' : escapeHtml(product.customName)}"
+                            value="${escapeHtml(product.customName || '')}"
                             placeholder="Typ je naam..."
                             oninput="updateKeychainName(this.value)"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors"
+                            class="w-full rounded-xl border px-3 py-2 text-sm font-medium transition-colors focus:outline-none ${
+                                product.hasValidationError
+                                    ? 'border-red-500 bg-red-50 text-red-900 placeholder-red-400 focus:border-red-600 focus:ring-2 focus:ring-red-200'
+                                    : 'border-slate-200 bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-400 focus:border-slate-900'
+                            }"
                         >
                     </div>
                 ` : '';
 
                 return `
                     <article class="snap-start shrink-0 w-[280px] sm:w-[315px] rounded-2xl border border-slate-200 bg-white shadow-xs hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-                        
-                        <!-- Product SVG Illustratie -->
                         <div id="product-svg-${product.id}" class="h-44 bg-slate-50 border-b border-slate-100 p-4 flex items-center justify-center">
                             ${getProductSvg(product)}
                         </div>
 
-                        <!-- Kaart inhoud -->
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-start justify-between gap-2">
@@ -936,10 +1430,9 @@
                                     ${product.description}
                                 </p>
 
-                                ${keychainInputHtml}
+                                ${keychainInputSection}
                             </div>
 
-                            <!-- Kleurkeuze & In winkelwagen knop -->
                             <div class="mt-5 pt-4 border-t border-slate-100">
                                 <div class="flex items-center justify-between mb-3">
                                     <span class="text-xs font-medium text-slate-500">
@@ -969,23 +1462,66 @@
         }
 
         /**
-         * Werkt de live naam op de sleutelhanger SVG bij terwijl de gebruiker typt
+         * Werkt live de sleutelhanger SVG-tekst en de validatiestatus bij tijdens het typen
          */
         function updateKeychainName(rawValue) {
             const keychain = PRODUCTS.find(p => p.id === 'sleutelhanger');
             if (!keychain) return;
 
-            const cleaned = rawValue.trim();
-            keychain.customName = cleaned.length > 0 ? cleaned.toUpperCase() : 'JOUW NAAM';
+            const trimmed = rawValue.trim();
+            keychain.customName = trimmed;
 
             const svgTextEl = document.getElementById('keychain-svg-text');
             if (svgTextEl) {
-                svgTextEl.textContent = keychain.customName;
+                if (trimmed.length > 0) {
+                    svgTextEl.textContent = trimmed.toUpperCase();
+                    svgTextEl.setAttribute('fill-opacity', '1');
+                } else {
+                    svgTextEl.textContent = 'JOUW NAAM';
+                    svgTextEl.setAttribute('fill-opacity', '0.45');
+                }
+            }
+
+            // Als er eerder een validatiefout was en het veld wordt leeggehaald, toon fout direct;
+            // zodra er een geldige naam staat, verwijder rode opmaak en waarschuwing direct.
+            if (trimmed.length > 0) {
+                setKeychainValidationError(false);
+            } else if (keychain.hasValidationError) {
+                setKeychainValidationError(true);
             }
         }
 
         /**
-         * Wijzigt de geselecteerde filamentkleur van een product en werkt direct de SVG bij
+         * Zet de rode waarschuwingsopmaak aan of uit op het invoerveld van de sleutelhanger
+         */
+        function setKeychainValidationError(showError) {
+            const keychain = PRODUCTS.find(p => p.id === 'sleutelhanger');
+            if (keychain) {
+                keychain.hasValidationError = showError;
+            }
+
+            const inputEl = document.getElementById('keychain-name-input');
+            const errorEl = document.getElementById('keychain-name-error');
+            if (!inputEl || !errorEl) return;
+
+            const normalClasses = ['border-slate-200', 'bg-slate-50', 'focus:bg-white', 'text-slate-900', 'placeholder:text-slate-400', 'focus:border-slate-900'];
+            const errorClasses = ['border-red-500', 'bg-red-50', 'text-red-900', 'placeholder-red-400', 'focus:border-red-600', 'focus:ring-2', 'focus:ring-red-200'];
+
+            if (showError) {
+                errorEl.classList.remove('hidden');
+                inputEl.setAttribute('aria-invalid', 'true');
+                inputEl.classList.remove(...normalClasses);
+                inputEl.classList.add(...errorClasses);
+            } else {
+                errorEl.classList.add('hidden');
+                inputEl.removeAttribute('aria-invalid');
+                inputEl.classList.remove(...errorClasses);
+                inputEl.classList.add(...normalClasses);
+            }
+        }
+
+        /**
+         * Wijzigt de filamentkleur van een productkaart en werkt de SVG & bolletjes direct bij
          */
         function selectProductColor(productId, colorName) {
             const product = PRODUCTS.find(p => p.id === productId);
@@ -993,22 +1529,19 @@
 
             product.selectedColor = colorName;
 
-            // Update SVG illustratie met de nieuwe kleur
-            const svgWrapper = document.getElementById(`product-svg-${productId}`);
+            const svgWrapper = document.getElementById('product-svg-' + productId);
             if (svgWrapper) {
                 svgWrapper.innerHTML = getProductSvg(product);
             }
 
-            // Update kleurnaam label
-            const labelEl = document.getElementById(`color-label-${productId}`);
+            const labelEl = document.getElementById('color-label-' + productId);
             if (labelEl) {
                 labelEl.textContent = colorName;
             }
 
-            // Update actieve ring op de kleurbolletjes
-            const swatchesEl = document.getElementById(`swatches-${productId}`);
+            const swatchesEl = document.getElementById('swatches-' + productId);
             if (swatchesEl) {
-                swatchesEl.innerHTML = FILAMENT_COLORS.map((color) => {
+                swatchesEl.innerHTML = FILAMENT_COLORS.map(color => {
                     const isSelected = product.selectedColor === color.name;
                     return `
                         <button
@@ -1025,39 +1558,71 @@
         }
 
         /**
-         * Scrollt de productcarrousel soepel naar links (-1) of rechts (1)
+         * Scrollt de horizontale carrousel vloeiend naar links (-1) of rechts (1)
          */
         function scrollCarousel(direction) {
             const carousel = document.getElementById('product-carousel');
             if (!carousel) return;
 
-            const scrollAmount = 335 * direction;
             carousel.scrollBy({
-                left: scrollAmount,
+                left: 335 * direction,
                 behavior: 'smooth'
             });
         }
 
         /**
-         * Voegt een product toe aan de winkelwagen en geeft directe visuele feedback op de knop
+         * Toont een subtiele bevestigingsmelding onderaan het scherm
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2400);
+        }
+
+        /**
+         * Voegt een product toe aan de winkelwagen (met verplichte naamcontrole voor sleutelhanger)
          */
         function addToCart(productId) {
             const product = PRODUCTS.find(p => p.id === productId);
             if (!product) return;
 
-            const customDetail = product.isKeychain
-                ? `Naam: "${product.customName}" • Kleur: ${product.selectedColor}`
-                : `Kleur: ${product.selectedColor}`;
+            if (product.isKeychain) {
+                const inputEl = document.getElementById('keychain-name-input');
+                const enteredName = inputEl ? inputEl.value.trim() : (product.customName || '').trim();
+                product.customName = enteredName;
 
-            const itemKey = `${product.id}-${product.selectedColor}-${product.isKeychain ? product.customName : ''}`;
+                if (!enteredName) {
+                    setKeychainValidationError(true);
+                    if (inputEl) inputEl.focus();
+                    return;
+                }
+                setKeychainValidationError(false);
+            }
+
+            const formattedName = product.isKeychain ? product.customName.toUpperCase() : '';
+            const itemTitle = product.isKeychain
+                ? 'Sleutelhanger met naam: ' + formattedName
+                : product.title;
+            const customDetail = 'Kleur: ' + product.selectedColor;
+            const itemKey = product.id + '-' + product.selectedColor + '-' + formattedName;
+
             const existing = cart.find(item => item.key === itemKey);
-
             if (existing) {
                 existing.qty += 1;
             } else {
                 cart.push({
                     key: itemKey,
-                    title: product.title,
+                    title: itemTitle,
                     detail: customDetail,
                     price: product.price,
                     qty: 1
@@ -1065,9 +1630,9 @@
             }
 
             updateCartUI();
+            showToast(itemTitle + ' toegevoegd aan winkelwagen');
 
-            // Visuele bevestiging op de knop
-            const btn = document.getElementById(`add-btn-${productId}`);
+            const btn = document.getElementById('add-btn-' + productId);
             if (btn) {
                 btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
                 btn.classList.add('bg-emerald-600');
@@ -1091,16 +1656,22 @@
         }
 
         /**
-         * Werkt het winkelwagen-icoon, aantal items en de inhoud van de drawer bij
+         * Werkt winkelwagen-teller, lijst en totaalprijs bij
          */
         function updateCartUI() {
+            saveCartToStorage();
+
             const badge = document.getElementById('cart-badge');
             const container = document.getElementById('cart-items-container');
+            const subtotalEl = document.getElementById('cart-subtotal-price');
+            const shippingEl = document.getElementById('cart-shipping-price');
             const totalEl = document.getElementById('cart-total-price');
             const checkoutBtn = document.getElementById('checkout-btn');
 
             const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const subtotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shippingCost = subtotalPrice === 0 ? 0 : (subtotalPrice >= 35 ? 0 : 4.95);
+            const grandTotal = subtotalPrice + shippingCost;
 
             if (badge) {
                 badge.textContent = totalItems;
@@ -1111,13 +1682,24 @@
                 }
             }
 
-            if (totalEl) {
-                totalEl.textContent = formatEuro(totalPrice);
+            if (subtotalEl) subtotalEl.textContent = formatEuro(subtotalPrice);
+            if (shippingEl) {
+                shippingEl.textContent = subtotalPrice === 0
+                    ? '€ 0,00'
+                    : (shippingCost === 0 ? 'Gratis' : formatEuro(shippingCost));
+            }
+            if (totalEl) totalEl.textContent = formatEuro(grandTotal);
+
+            const shippingSubLabel = document.getElementById('shipping-option-sub');
+            if (shippingSubLabel) {
+                shippingSubLabel.textContent = subtotalPrice >= 35 ? 'Gratis (vanaf € 35,-)' : '€ 4,95 (PostNL)';
             }
 
             if (checkoutBtn) {
                 checkoutBtn.disabled = cart.length === 0;
             }
+
+            updateCheckoutFinalTotal();
 
             if (!container) return;
 
@@ -1128,7 +1710,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
                         <p class="text-sm font-medium text-slate-600">Je winkelwagen is nog leeg</p>
-                        <p class="text-xs text-slate-400 mt-1">Kies een kant-en-klare 3D print uit de carrousel.</p>
+                        <p class="text-xs text-slate-400 mt-1">Kies een kant-en-klare print of upload je eigen 3D-model.</p>
                     </div>
                 `;
                 return;
@@ -1137,7 +1719,7 @@
             container.innerHTML = cart.map((item, index) => `
                 <div class="p-4 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h4>
+                        <h4 class="text-sm font-bold text-slate-900 break-words">${escapeHtml(item.title)}</h4>
                         <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.detail)}</p>
                         <p class="text-sm font-semibold text-slate-900 mt-2">${formatEuro(item.price * item.qty)}</p>
                     </div>
@@ -1155,6 +1737,16 @@
                             aria-label="Verhoog aantal"
                             class="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold"
                         >+</button>
+                        <button
+                            type="button"
+                            onclick="removeCartItem(${index})"
+                            aria-label="Verwijder item"
+                            class="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             `).join('');
@@ -1169,31 +1761,158 @@
             updateCartUI();
         }
 
+        function removeCartItem(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function setCartStep(step) {
+            const stepItems = document.getElementById('cart-step-items');
+            const stepDetails = document.getElementById('cart-step-details');
+            const stepConfirmed = document.getElementById('cart-step-confirmed');
+            const titleEl = document.getElementById('cart-drawer-title');
+            const subtitleEl = document.getElementById('cart-drawer-subtitle');
+
+            [stepItems, stepDetails, stepConfirmed].forEach(el => {
+                if (el) el.classList.add('hidden');
+            });
+
+            if (step === 'details') {
+                if (stepDetails) stepDetails.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = 'Bezorg- & Klantgegevens';
+                if (subtitleEl) subtitleEl.textContent = 'Waar mogen we je 3D-prints naartoe sturen?';
+                toggleAddressFields();
+                updateCheckoutFinalTotal();
+            } else if (step === 'confirmed') {
+                if (stepConfirmed) stepConfirmed.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = 'Orderbevestiging';
+                if (subtitleEl) subtitleEl.textContent = 'Je bestelling staat klaar in de printwachtrij';
+            } else {
+                if (stepItems) stepItems.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = 'Jouw Winkelwagen';
+                if (subtitleEl) subtitleEl.textContent = 'Controleer je items en rond je bestelling af';
+            }
+        }
+
+        function toggleAddressFields() {
+            const methodInput = document.querySelector('input[name="delivery-method"]:checked');
+            const isPickup = methodInput && methodInput.value === 'pickup';
+            const addressContainer = document.getElementById('shipping-address-fields');
+            const streetInput = document.getElementById('order-street');
+            const zipInput = document.getElementById('order-zip');
+            const cityInput = document.getElementById('order-city');
+
+            if (addressContainer) {
+                addressContainer.classList.toggle('hidden', isPickup);
+            }
+            [streetInput, zipInput, cityInput].forEach(inp => {
+                if (inp) inp.required = !isPickup;
+            });
+            updateCheckoutFinalTotal();
+        }
+
+        function updateCheckoutFinalTotal() {
+            const subtotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const methodInput = document.querySelector('input[name="delivery-method"]:checked');
+            const isPickup = methodInput && methodInput.value === 'pickup';
+            const shippingCost = (subtotalPrice === 0 || isPickup || subtotalPrice >= 35) ? 0 : 4.95;
+            const finalEl = document.getElementById('checkout-final-total');
+            if (finalEl) {
+                finalEl.textContent = formatEuro(subtotalPrice + shippingCost);
+            }
+        }
+
         function toggleCartDrawer(open) {
             const drawer = document.getElementById('cart-drawer');
-            const successBox = document.getElementById('cart-checkout-success');
             if (!drawer) return;
 
             if (open) {
-                if (successBox) successBox.classList.add('hidden');
+                setCartStep('items');
                 drawer.classList.remove('hidden');
             } else {
                 drawer.classList.add('hidden');
             }
         }
 
-        function checkoutCart() {
+        function submitOrder(event) {
+            event.preventDefault();
             if (cart.length === 0) return;
+
+            const name = document.getElementById('order-name').value.trim();
+            const email = document.getElementById('order-email').value.trim();
+            const methodInput = document.querySelector('input[name="delivery-method"]:checked');
+            const isPickup = methodInput && methodInput.value === 'pickup';
+            const street = document.getElementById('order-street').value.trim();
+            const zip = document.getElementById('order-zip').value.trim();
+            const city = document.getElementById('order-city').value.trim();
+            const errorEl = document.getElementById('order-form-error');
+
+            if (!name || !email || (!isPickup && (!street || !zip || !city))) {
+                if (errorEl) {
+                    errorEl.textContent = 'Vul alle verplichte gegevens in om je bestelling te plaatsen.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (errorEl) errorEl.classList.add('hidden');
+
+            const subtotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shippingCost = (isPickup || subtotalPrice >= 35) ? 0 : 4.95;
+            const grandTotal = subtotalPrice + shippingCost;
+            const orderNumber = '#3D-2026-' + Math.floor(1000 + Math.random() * 9000);
+
+            const itemsSummaryHtml = cart.map(item => `
+                <div class="flex justify-between gap-2 py-1 border-b border-slate-200/60 last:border-none">
+                    <span>${item.qty}x ${escapeHtml(item.title)} <span class="text-slate-400">(${escapeHtml(item.detail)})</span></span>
+                    <span class="font-semibold shrink-0">${formatEuro(item.price * item.qty)}</span>
+                </div>
+            `).join('');
+
+            const deliveryLabel = isPickup
+                ? 'Gratis afhalen bij 3Displays Studio (op afspraak)'
+                : `Verzending naar ${escapeHtml(street)}, ${escapeHtml(zip)} ${escapeHtml(city)}`;
+
+            document.getElementById('confirmed-order-number').textContent = orderNumber;
+            document.getElementById('confirmed-order-summary').innerHTML = `
+                <p class="font-bold text-slate-900">Klantgegevens</p>
+                <p>${escapeHtml(name)} (${escapeHtml(email)})</p>
+                <p class="text-slate-500">${deliveryLabel}</p>
+                <p class="font-bold text-slate-900 pt-2">Bestelde 3D-prints</p>
+                <div>${itemsSummaryHtml}</div>
+                <div class="pt-2 border-t border-slate-200 flex justify-between font-bold text-slate-900 text-sm">
+                    <span>Totaal betaald</span>
+                    <span>${formatEuro(grandTotal)}</span>
+                </div>
+            `;
+
+            const plainItems = cart.map(i => `- ${i.qty}x ${i.title} (${i.detail}): ${formatEuro(i.price * i.qty)}`).join('\n');
+            lastConfirmedOrderText = `3Displays Orderbevestiging ${orderNumber}\nNaam: ${name} (${email})\nLevering: ${isPickup ? 'Afhalen' : street + ', ' + zip + ' ' + city}\n\nItems:\n${plainItems}\n\nTotaal: ${formatEuro(grandTotal)}`;
+
             cart = [];
             updateCartUI();
-            const successBox = document.getElementById('cart-checkout-success');
-            if (successBox) {
-                successBox.classList.remove('hidden');
+            document.getElementById('cart-step-details').reset();
+            setCartStep('confirmed');
+        }
+
+        function copyOrderSummary() {
+            if (!lastConfirmedOrderText) return;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = lastConfirmedOrderText;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Orderoverzicht gekopieerd naar klembord');
+            } catch (e) {
+                showToast('Kopiëren mislukt');
             }
+            document.body.removeChild(tempTextarea);
         }
 
         /* =================================================================
-           LOGICA VOOR EIGEN 3D-MODEL UPLOAD MODAL
+           MODAL LOGICA: STUUR JE EIGEN 3D-MODEL OP + STL GEOMETRIE ANALYSE
            ================================================================= */
         function openCustomModelModal() {
             const modal = document.getElementById('custom-model-modal');
@@ -1208,17 +1927,6 @@
             if (modal) {
                 modal.classList.add('hidden');
             }
-        }
-
-        function resetCustomModelModal() {
-            uploadedModelFile = null;
-            document.getElementById('custom-model-form').reset();
-            document.getElementById('drop-zone-empty').classList.remove('hidden');
-            document.getElementById('drop-zone-selected').classList.add('hidden');
-            document.getElementById('file-error-msg').classList.add('hidden');
-            document.getElementById('custom-model-success').classList.add('hidden');
-            document.getElementById('custom-model-form').classList.remove('hidden');
-            updateCustomEstimate();
         }
 
         function handleFileDragOver(event) {
@@ -1239,6 +1947,113 @@
             }
         }
 
+        /**
+         * Analyseert een geüpload .STL bestand (binair of ASCII) voor echte afmetingen (mm) en mesh-volume
+         */
+        function analyzeStlFile(file) {
+            const dimEl = document.getElementById('selected-file-dimensions');
+            analyzedStlStats = null;
+            if (dimEl) dimEl.classList.add('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const buffer = e.target.result;
+                    const view = new DataView(buffer);
+                    let minX = Infinity, minY = Infinity, minZ = Infinity;
+                    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+                    let signedVolumeMm3 = 0;
+                    let triangles = 0;
+
+                    // Controleer of het een binaire STL is (84 bytes header + 50 bytes per driehoek)
+                    const isBinary = buffer.byteLength >= 84 && (84 + view.getUint32(80, true) * 50 === buffer.byteLength);
+
+                    if (isBinary) {
+                        triangles = view.getUint32(80, true);
+                        for (let i = 0; i < triangles; i++) {
+                            const offset = 84 + i * 50 + 12;
+                            const v0x = view.getFloat32(offset, true);
+                            const v0y = view.getFloat32(offset + 4, true);
+                            const v0z = view.getFloat32(offset + 8, true);
+
+                            const v1x = view.getFloat32(offset + 12, true);
+                            const v1y = view.getFloat32(offset + 16, true);
+                            const v1z = view.getFloat32(offset + 20, true);
+
+                            const v2x = view.getFloat32(offset + 24, true);
+                            const v2y = view.getFloat32(offset + 28, true);
+                            const v2z = view.getFloat32(offset + 32, true);
+
+                            if (isFinite(v0x) && isFinite(v1y) && isFinite(v2z)) {
+                                minX = Math.min(minX, v0x, v1x, v2x);
+                                maxX = Math.max(maxX, v0x, v1x, v2x);
+                                minY = Math.min(minY, v0y, v1y, v2y);
+                                maxY = Math.max(maxY, v0y, v1y, v2y);
+                                minZ = Math.min(minZ, v0z, v1z, v2z);
+                                maxZ = Math.max(maxZ, v0z, v1z, v2z);
+
+                                signedVolumeMm3 += (
+                                    v0x * (v1y * v2z - v1z * v2y) +
+                                    v0y * (v1z * v2x - v1x * v2z) +
+                                    v0z * (v1x * v2y - v1y * v2x)
+                                ) / 6;
+                            }
+                        }
+                    } else {
+                        const text = new TextDecoder().decode(buffer);
+                        const vertexRegex = /vertex\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/g;
+                        let match;
+                        const verts = [];
+                        while ((match = vertexRegex.exec(text)) !== null) {
+                            const vx = parseFloat(match[1]);
+                            const vy = parseFloat(match[2]);
+                            const vz = parseFloat(match[3]);
+                            minX = Math.min(minX, vx);
+                            maxX = Math.max(maxX, vx);
+                            minY = Math.min(minY, vy);
+                            maxY = Math.max(maxY, vy);
+                            minZ = Math.min(minZ, vz);
+                            maxZ = Math.max(maxZ, vz);
+                            verts.push(vx, vy, vz);
+
+                            if (verts.length === 9) {
+                                signedVolumeMm3 += (
+                                    verts[0] * (verts[4] * verts[8] - verts[5] * verts[7]) +
+                                    verts[1] * (verts[5] * verts[6] - verts[3] * verts[8]) +
+                                    verts[2] * (verts[3] * verts[7] - verts[4] * verts[6])
+                                ) / 6;
+                                verts.length = 0;
+                                triangles++;
+                            }
+                        }
+                    }
+
+                    if (isFinite(minX) && isFinite(maxX)) {
+                        const sizeX = Math.max(1, Math.round(maxX - minX));
+                        const sizeY = Math.max(1, Math.round(maxY - minY));
+                        const sizeZ = Math.max(1, Math.round(maxZ - minZ));
+                        const boundingCm3 = (sizeX * sizeY * sizeZ) / 1000;
+                        const rawMeshCm3 = Math.abs(signedVolumeMm3) / 1000;
+
+                        // Gebruik het echte mesh-volume (met veilige fallback als het bestand niet waterdicht is)
+                        const meshCm3 = (rawMeshCm3 > 0.2 && rawMeshCm3 <= boundingCm3 * 1.05)
+                            ? rawMeshCm3
+                            : Math.max(2, boundingCm3 * 0.08);
+
+                        analyzedStlStats = { sizeX, sizeY, sizeZ, triangles, meshCm3 };
+                        if (dimEl) {
+                            dimEl.textContent = `Afmetingen: ${sizeX} × ${sizeY} × ${sizeZ} mm (${triangles.toLocaleString('nl-NL')} driehoeken)`;
+                            dimEl.classList.remove('hidden');
+                        }
+                        updateCustomEstimate();
+                    }
+                } catch (err) {
+                    analyzedStlStats = null;
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
         function handleFileSelect(file) {
             if (!file) return;
             const validExtensions = ['stl', 'obj', '3mf', 'step', 'stp'];
@@ -1250,6 +2065,8 @@
             }
 
             uploadedModelFile = file;
+            analyzedStlStats = null;
+            document.getElementById('selected-file-dimensions').classList.add('hidden');
             document.getElementById('file-error-msg').classList.add('hidden');
             document.getElementById('drop-zone-empty').classList.add('hidden');
             document.getElementById('drop-zone-selected').classList.remove('hidden');
@@ -1259,38 +2076,53 @@
 
             const sizeMb = file.size / (1024 * 1024);
             document.getElementById('selected-file-size').textContent =
-                sizeMb >= 1 ? `${sizeMb.toFixed(2)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+                sizeMb >= 1 ? sizeMb.toFixed(2) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+
+            if (ext === 'stl') {
+                analyzeStlFile(file);
+            }
 
             updateCustomEstimate();
         }
 
         function updateCustomEstimate() {
             const materialSelect = document.getElementById('custom-material');
-            const qualitySelect = document.getElementById('custom-quality');
-            const matMult = parseFloat(materialSelect.options[materialSelect.selectedIndex].dataset.mult || '1');
-            const qualMult = parseFloat(qualitySelect.options[qualitySelect.selectedIndex].dataset.mult || '1');
+            const materialMult = materialSelect
+                ? parseFloat(materialSelect.options[materialSelect.selectedIndex].dataset.mult || '1')
+                : 1;
+            const infillSelect = document.getElementById('custom-infill');
+            const infillMult = parseFloat(infillSelect.options[infillSelect.selectedIndex].dataset.mult || '1');
 
-            // Bereken indicatie op basis van bestandsgrootte (of standaard startwaarde)
-            let basePrice = 12.50;
-            let baseMinutes = 110;
+            let basePrice = 7.50;
+            let baseMinutes = 55;
 
-            if (uploadedModelFile) {
+            if (analyzedStlStats) {
+                // Bij standaard 15% infill bestaat een object uit buitenwanden + holle binnenstructuur (~30% van solide volume)
+                const effectivePlasticCm3 = Math.max(3, analyzedStlStats.meshCm3 * 0.30);
+                // Starttarief € 3,50 + € 0,14 per cm³ voor de eerste 60 cm³ en € 0,07 per cm³ daarboven
+                const materialCost = effectivePlasticCm3 <= 60
+                    ? effectivePlasticCm3 * 0.14
+                    : (60 * 0.14) + ((effectivePlasticCm3 - 60) * 0.07);
+
+                basePrice = Math.min(65, Math.max(4.50, 3.50 + materialCost));
+                baseMinutes = Math.min(480, Math.max(35, Math.round(30 + effectivePlasticCm3 * 1.1)));
+            } else if (uploadedModelFile) {
                 const sizeMb = uploadedModelFile.size / (1024 * 1024);
-                basePrice = Math.min(85, Math.max(8.50, 9.50 + sizeMb * 2.4));
-                baseMinutes = Math.min(720, Math.max(65, Math.round(85 + sizeMb * 28)));
+                basePrice = Math.min(35, Math.max(5.50, 6.00 + sizeMb * 1.1));
+                baseMinutes = Math.min(360, Math.max(45, Math.round(50 + sizeMb * 14)));
             }
 
-            currentEstimatedPrice = Math.round(basePrice * matMult * qualMult * 2) / 2;
-            const totalMinutes = Math.round(baseMinutes * qualMult);
+            currentEstimatedPrice = Math.round(basePrice * materialMult * infillMult * 2) / 2;
+            const totalMinutes = Math.round(baseMinutes * infillMult);
             const hours = Math.floor(totalMinutes / 60);
             const mins = totalMinutes % 60;
 
             document.getElementById('estimate-price').textContent = formatEuro(currentEstimatedPrice);
             document.getElementById('estimate-time').textContent =
-                `Geschatte printtijd: ~${hours} uur ${mins.toString().padStart(2, '0')} min`;
+                'Geschatte printtijd: ~' + (hours > 0 ? hours + ' uur ' : '') + String(mins).padStart(hours > 0 ? 2 : 1, '0') + ' min';
         }
 
-        function submitCustomModel(event) {
+        function addCustomModelToCart(event) {
             event.preventDefault();
 
             if (!uploadedModelFile) {
@@ -1298,65 +2130,88 @@
                 return;
             }
 
-            const senderName = document.getElementById('custom-sender-name').value.trim();
             const material = document.getElementById('custom-material').value;
             const color = document.getElementById('custom-color').value;
+            const infill = document.getElementById('custom-infill').value;
+            const notes = document.getElementById('custom-notes').value.trim();
 
-            document.getElementById('custom-success-summary').textContent =
-                `Bedankt ${senderName}! Je bestand "${uploadedModelFile.name}" (${material}, ${color}) is ontvangen met een prijsindicatie van ${formatEuro(currentEstimatedPrice)}.`;
-
-            document.getElementById('custom-model-form').classList.add('hidden');
-            document.getElementById('custom-model-success').classList.remove('hidden');
-        }
-
-        /**
-         * Wisselt de actieve pagina zonder de browser opnieuw te laden.
-         * @param {string} pageId - Het ID van de sectie die getoond moet worden ('pagina-1', 'pagina-2', 'pagina-3').
-         */
-        function switchPage(pageId) {
-            try {
-                const pages = document.querySelectorAll('.page-section');
-                const tabs = document.querySelectorAll('.nav-tab');
-
-                // Verberg alle pagina's en toon alleen de gekozen pagina
-                pages.forEach((page) => {
-                    if (page.id === pageId) {
-                        page.classList.remove('hidden');
-                        // Reset animatie zodat de pagina soepel in beeld verschijnt
-                        page.classList.remove('page-fade');
-                        void page.offsetWidth;
-                        page.classList.add('page-fade');
-                    } else {
-                        page.classList.add('hidden');
-                    }
-                });
-
-                // Werk de actieve opmaak van de navigatietabs bij
-                tabs.forEach((tab) => {
-                    const isSelected = tab.getAttribute('data-target') === pageId;
-                    if (isSelected) {
-                        tab.classList.remove('font-medium', 'text-slate-500', 'border-transparent', 'hover:border-slate-300');
-                        tab.classList.add('font-semibold', 'text-slate-900', 'border-slate-900');
-                        tab.setAttribute('aria-current', 'page');
-                    } else {
-                        tab.classList.remove('font-semibold', 'text-slate-900', 'border-slate-900');
-                        tab.classList.add('font-medium', 'text-slate-500', 'border-transparent', 'hover:border-slate-300');
-                        tab.removeAttribute('aria-current');
-                    }
-                });
-
-                // Scroll rustig terug naar boven bij het wisselen van pagina
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (error) {
-                console.error('Fout bij het wisselen van pagina:', error);
+            const itemTitle = 'Eigen 3D-model: ' + uploadedModelFile.name;
+            const detailParts = [material, 'Kleur: ' + color, infill];
+            if (analyzedStlStats) {
+                detailParts.push(`${analyzedStlStats.sizeX}×${analyzedStlStats.sizeY}×${analyzedStlStats.sizeZ}mm`);
             }
+            if (notes) detailParts.push('Notitie: ' + notes);
+
+            cart.push({
+                key: 'custom-' + Date.now(),
+                title: itemTitle,
+                detail: detailParts.join(' • '),
+                price: currentEstimatedPrice,
+                qty: 1
+            });
+
+            updateCartUI();
+            showToast(uploadedModelFile.name + ' toegevoegd aan winkelwagen');
+
+            // Reset modal formulier en sluit venster
+            uploadedModelFile = null;
+            analyzedStlStats = null;
+            document.getElementById('custom-model-form').reset();
+            document.getElementById('drop-zone-empty').classList.remove('hidden');
+            document.getElementById('drop-zone-selected').classList.add('hidden');
+            document.getElementById('selected-file-dimensions').classList.add('hidden');
+            document.getElementById('file-error-msg').classList.add('hidden');
+            closeCustomModelModal();
+            toggleCartDrawer(true);
         }
 
-        // Initialiseer de productcarrousel en winkelwagen zodra de pagina geladen is
-        document.addEventListener('DOMContentLoaded', () => {
-            renderProducts();
-            updateCartUI();
-        });
+        /* =================================================================
+           FAQ ACCORDION & CONTACTFORMULIER LOGICA
+           ================================================================= */
+        function toggleFaq(index) {
+            const answerEl = document.getElementById('faq-answer-' + index);
+            const iconEl = document.getElementById('faq-icon-' + index);
+            if (!answerEl || !iconEl) return;
+
+            const isHidden = answerEl.classList.contains('hidden');
+            answerEl.classList.toggle('hidden', !isHidden);
+            iconEl.textContent = isHidden ? '−' : '+';
+        }
+
+        function submitContactForm(event) {
+            event.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value.trim();
+            const errorEl = document.getElementById('contact-error');
+
+            if (!name || !email || !message) {
+                if (errorEl) {
+                    errorEl.textContent = 'Vul je naam, e-mailadres en bericht in.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (errorEl) errorEl.classList.add('hidden');
+
+            const ticketId = '#MSG-' + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('contact-form').classList.add('hidden');
+            document.getElementById('contact-success-text').textContent =
+                `Bedankt ${name}! We hebben je aanvraag (${subject}) onder referentie ${ticketId} ontvangen en antwoorden binnen 24 uur op ${email}.`;
+            document.getElementById('contact-success-box').classList.remove('hidden');
+            showToast('Bericht verzonden naar 3Displays');
+        }
+
+        function resetContactForm() {
+            document.getElementById('contact-form').reset();
+            document.getElementById('contact-success-box').classList.add('hidden');
+            document.getElementById('contact-form').classList.remove('hidden');
+        }
+
+        // Direct uitvoeren bij het laden van de pagina
+        renderProductCarousel();
+        updateCartUI();
     </script>
 </body>
 </html>
