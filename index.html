@@ -277,7 +277,7 @@
                         </svg>
                     </button>
 
-                    <!-- Horizontaal scrollbare rij met 6 productkaarten -->
+                    <!-- Horizontaal scrollbare rij met kant-en-klare productkaarten -->
                     <div
                         id="product-carousel"
                         class="flex gap-5 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar py-2 px-0.5"
@@ -693,7 +693,16 @@
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
                 <p>&copy; 2026 3Displays. Alle rechten voorbehouden.</p>
-                <p>Geprint met precisie op Bambu Lab A1</p>
+                <div class="flex items-center gap-4">
+                    <button
+                        type="button"
+                        onclick="openAppsScriptModal()"
+                        class="text-slate-500 hover:text-slate-900 underline underline-offset-2 transition-colors"
+                    >
+                        Google Sheets Koppeling
+                    </button>
+                    <span>Geprint met precisie op Bambu Lab A1</span>
+                </div>
             </div>
         </div>
     </footer>
@@ -1075,14 +1084,15 @@
 
                     <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-3">
                         <div class="flex items-center justify-between text-base font-bold text-slate-900">
-                            <span>Te betalen totaal</span>
+                            <span>Totaalbedrag</span>
                             <span id="checkout-final-total">€ 0,00</span>
                         </div>
                         <button
                             type="submit"
-                            class="w-full py-3.5 px-6 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors"
+                            id="submit-order-btn"
+                            class="w-full py-3.5 px-6 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors"
                         >
-                            Definitief bestellen
+                            Bestelling plaatsen
                         </button>
                     </div>
                 </form>
@@ -1105,6 +1115,9 @@
                             <div class="mt-3 pt-3 border-t border-emerald-200/80 flex items-center justify-between text-xs">
                                 <span class="text-emerald-700 font-medium">Ordernummer:</span>
                                 <span id="confirmed-order-number" class="font-mono font-bold text-emerald-950">#3D-2026-0000</span>
+                            </div>
+                            <div id="sheets-sync-status" class="mt-2.5 pt-2.5 border-t border-emerald-200/80 text-xs">
+                                <!-- Wordt gevuld na verzenden naar Google Sheets -->
                             </div>
                         </div>
 
@@ -1136,25 +1149,161 @@
     </div>
 
     <!-- =====================================================================
+         MODAL: GOOGLE SHEETS & APPS SCRIPT INSTELLINGEN
+         ===================================================================== -->
+    <div
+        id="apps-script-modal"
+        class="hidden fixed inset-0 z-50 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="apps-script-modal-title"
+    >
+        <div
+            onclick="closeAppsScriptModal()"
+            class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        ></div>
+
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden page-fade">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+                    <div>
+                        <h3 id="apps-script-modal-title" class="text-lg font-bold text-slate-900">
+                            Bestellingen opslaan in Google Sheets
+                        </h3>
+                        <p class="text-xs text-slate-500">
+                            Koppel je Google Apps Script Web App URL om product, kleur, aantal en prijs automatisch op te slaan
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="closeAppsScriptModal()"
+                        aria-label="Sluit venster"
+                        class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                    <!-- Stap 1: Web App URL invullen -->
+                    <form onsubmit="saveAppsScriptUrl(event)" class="space-y-2.5">
+                        <label for="apps-script-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                            1. Plak je Google Apps Script Web App URL (/exec)
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input
+                                type="url"
+                                id="apps-script-url-input"
+                                placeholder="https://script.google.com/macros/s/.../exec"
+                                class="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                            >
+                            <button
+                                type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors shrink-0"
+                            >
+                                Koppelen
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            Tip: Zet deze URL ook vast in <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">DEFAULT_APPS_SCRIPT_URL</code> bovenin het script van dit bestand zodat elke bezoeker hem direct gebruikt.
+                        </p>
+                    </form>
+
+                    <!-- Stap 2: Apps Script code kopiëren -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                                2. Google Apps Script code (Extensies &rarr; Apps Script)
+                            </span>
+                            <button
+                                type="button"
+                                onclick="copyAppsScriptCode()"
+                                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-semibold transition-colors"
+                            >
+                                Kopieer script
+                            </button>
+                        </div>
+                        <pre id="apps-script-code-block" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  // Maak automatisch kolomkoppen aan als het blad nog leeg is
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Datum & Tijd",
+      "Ordernummer",
+      "Product",
+      "Kleur",
+      "Aantal",
+      "Stukprijs (€)",
+      "Totaalprijs (€)",
+      "Klantnaam",
+      "E-mail",
+      "Bezorgmethode",
+      "Adres",
+      "Extra Details"
+    ]);
+  }
+
+  var data = JSON.parse(e.postData.contents);
+  var items = data.items || [];
+
+  items.forEach(function(item) {
+    sheet.appendRow([
+      new Date(),
+      data.orderNumber,
+      item.product,
+      item.kleur,
+      item.aantal,
+      item.prijs,
+      item.totaalprijs,
+      data.customer.name,
+      data.customer.email,
+      data.customer.deliveryMethod,
+      data.customer.address,
+      item.details
+    ]);
+  });
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Klik in Apps Script op <strong>Implementeren &rarr; Nieuwe implementatie &rarr; Web-app</strong>, zet <em>Wie heeft toegang</em> op <strong>Iedereen</strong> en kopieer de <code class="font-mono">/exec</code> URL hierboven.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
          JAVASCRIPT LOGICA (VOLLEDIG ZONDER FOUTEN, DIRECT UITGEVOERD ONDERAAN BODY)
          ===================================================================== -->
     <script>
-        // 5 Beschikbare filament kleuren
+        // Plak hier je permanente Google Apps Script Web App URL (eindigend op /exec)
+        const DEFAULT_APPS_SCRIPT_URL = '';
+        let appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+
+        // 5 Beschikbare filament kleuren met 3D licht- en schaduwtinten
         const FILAMENT_COLORS = [
-            { name: 'Zwart', hex: '#1e293b', border: '#0f172a' },
-            { name: 'Wit', hex: '#f8fafc', border: '#cbd5e1' },
-            { name: 'Rood', hex: '#dc2626', border: '#991b1b' },
-            { name: 'Kobaltblauw', hex: '#2563eb', border: '#1d4ed8' },
-            { name: 'Goud', hex: '#d97706', border: '#b45309' }
+            { name: 'Zwart', hex: '#1e293b', light: '#475569', dark: '#090d16', border: '#0f172a' },
+            { name: 'Wit', hex: '#f1f5f9', light: '#ffffff', dark: '#cbd5e1', border: '#94a3b8' },
+            { name: 'Rood', hex: '#dc2626', light: '#f87171', dark: '#7f1d1d', border: '#991b1b' },
+            { name: 'Kobaltblauw', hex: '#2563eb', light: '#60a5fa', dark: '#1e3a8a', border: '#1d4ed8' },
+            { name: 'Goud', hex: '#d97706', light: '#fbbf24', dark: '#78350f', border: '#b45309' }
         ];
 
-        // 6 Kant-en-klare 3D-prints
+        // Kant-en-klare 3D-prints
         const PRODUCTS = [
             {
                 id: 'sleutelhanger',
                 title: 'Sleutelhanger met jouw naam',
                 price: 4.95,
                 description: 'Gepersonaliseerde 3D-geprinte sleutelhanger met jouw eigen naam in strak reliëf.',
+                imageUrl: '',
                 isKeychain: true,
                 selectedColor: 'Kobaltblauw',
                 customName: '',
@@ -1165,22 +1314,16 @@
                 title: 'Game & Koptelefoon Display',
                 price: 14.95,
                 description: 'Stevige bureau-standaard voor je gaming headset met antislip voet.',
+                imageUrl: 'https://i.imgur.com/rX1ZLWs.png',
                 isKeychain: false,
                 selectedColor: 'Zwart'
             },
             {
-                id: 'cosplay-vizier',
-                title: 'Cosplay Vizier & Helm Onderdelen',
-                price: 24.95,
-                description: 'Lichtgewicht, strak afgewerkte 3D-geprinte cosplay armor en helm onderdelen.',
-                isKeychain: false,
-                selectedColor: 'Rood'
-            },
-            {
                 id: 'zwevend-display',
-                title: 'Zwevende Collectible Display',
+                title: 'Collectible Display',
                 price: 12.50,
                 description: 'Moderne display-sokkel om Funko Pops, actiefiguren of trofeeën te presenteren.',
+                imageUrl: 'https://i.imgur.com/7sD9AC3.png',
                 isKeychain: false,
                 selectedColor: 'Wit'
             },
@@ -1189,6 +1332,7 @@
                 title: 'Gelede 3D-Draak',
                 price: 16.95,
                 description: 'Volledig beweegbare print-in-place draak met gedetailleerde schubben.',
+                imageUrl: 'https://mysticalandmagical.co.uk/cdn/shop/files/3d-printed-mythical-dragon-in-an-egg-purple-blue-and-green-colour-mix_1024x1024.png?v=1743098812',
                 isKeychain: false,
                 selectedColor: 'Goud'
             },
@@ -1197,50 +1341,25 @@
                 title: 'Modulaire Bureau Organizer',
                 price: 11.50,
                 description: 'Houd pennen, SD-kaarten en USB-sticks netjes geordend op je bureau.',
+                imageUrl: 'https://media.printables.com/media/prints/560837/images/4495699_a100feb8-5eff-4826-b8da-1eb8b704c998/thumbs/inside/1280x960/png/desk_org.webp',
                 isKeychain: false,
                 selectedColor: 'Zwart'
             }
         ];
 
-        // Staat van winkelwagen en model-upload
+        // Staat van winkelwagen, model-upload en meldingen (in-memory)
         let cart = [];
         let uploadedModelFile = null;
         let analyzedStlStats = null;
         let currentEstimatedPrice = 7.50;
-        let lastConfirmedOrderText = '';
         let toastTimer = null;
-
-        // Laad eventueel opgeslagen winkelwagen uit localStorage
-        try {
-            const savedCart = localStorage.getItem('3displays_cart_v1');
-            if (savedCart) {
-                const parsed = JSON.parse(savedCart);
-                if (Array.isArray(parsed)) cart = parsed;
-            }
-        } catch (e) {
-            cart = [];
-        }
-
-        function saveCartToStorage() {
-            try {
-                localStorage.setItem('3displays_cart_v1', JSON.stringify(cart));
-            } catch (e) {
-                // Negeer opslagbeperkingen in private mode
-            }
-        }
+        let lastConfirmedOrderText = '';
 
         /**
-         * Formatteert een getal netjes als Nederlandse Euro-prijs
+         * Escapet HTML-tekens zodat gebruikersinvoer veilig wordt weergegeven
          */
-        function formatEuro(amount) {
-            return '€ ' + amount.toFixed(2).replace('.', ',');
-        }
-
-        /**
-         * Veilige HTML escaping voor gebruikersinvoer (zoals sleutelhangernaam of bestandsnaam)
-         */
-        function escapeHtml(str) {
-            return String(str)
+        function escapeHtml(text) {
+            return String(text || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -1249,33 +1368,32 @@
         }
 
         /**
-         * Schakelt tussen Pagina 1, Pagina 2 en Pagina 3
+         * Wisselt tussen de verschillende pagina's van 3Displays
          */
         function switchPage(pageId) {
             const sections = document.querySelectorAll('.page-section');
             sections.forEach(section => {
-                section.classList.add('hidden');
+                if (section.id === pageId) {
+                    section.classList.remove('hidden');
+                    section.classList.remove('page-fade');
+                    void section.offsetWidth;
+                    section.classList.add('page-fade');
+                } else {
+                    section.classList.add('hidden');
+                }
             });
-
-            const targetSection = document.getElementById(pageId);
-            if (targetSection) {
-                targetSection.classList.remove('hidden');
-                targetSection.classList.remove('page-fade');
-                void targetSection.offsetWidth;
-                targetSection.classList.add('page-fade');
-            }
 
             const tabs = document.querySelectorAll('.nav-tab');
             tabs.forEach(tab => {
                 const isActive = tab.id === 'tab-' + pageId;
                 if (isActive) {
-                    tab.setAttribute('aria-current', 'page');
                     tab.classList.remove('font-medium', 'text-slate-500', 'border-transparent', 'hover:border-slate-300');
                     tab.classList.add('font-semibold', 'text-slate-900', 'border-slate-900');
+                    tab.setAttribute('aria-current', 'page');
                 } else {
-                    tab.removeAttribute('aria-current');
                     tab.classList.remove('font-semibold', 'text-slate-900', 'border-slate-900');
                     tab.classList.add('font-medium', 'text-slate-500', 'border-transparent', 'hover:border-slate-300');
+                    tab.removeAttribute('aria-current');
                 }
             });
 
@@ -1283,178 +1401,271 @@
         }
 
         /**
-         * Genereert een strakke, kleurgecoördineerde inline SVG-illustratie per product
+         * Formatteert een bedrag netjes naar Nederlandse euro-notatie (€ 0,00)
          */
-        function getProductSvg(product) {
-            const colorObj = FILAMENT_COLORS.find(c => c.name === product.selectedColor) || FILAMENT_COLORS[0];
-            const fillHex = colorObj.hex;
-            const strokeHex = colorObj.name === 'Wit' ? '#64748b' : colorObj.border;
-            const contrastText = colorObj.name === 'Wit' ? '#0f172a' : '#ffffff';
-
-            switch (product.id) {
-                case 'sleutelhanger': {
-                    const trimmed = (product.customName || '').trim();
-                    const hasName = trimmed.length > 0;
-                    const displayLabel = hasName ? trimmed.toUpperCase() : 'JOUW NAAM';
-                    const textOpacity = hasName ? '1' : '0.45';
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="3D Sleutelhanger preview">
-                            <circle cx="42" cy="75" r="20" fill="none" stroke="#94a3b8" stroke-width="5"/>
-                            <circle cx="42" cy="75" r="16" fill="none" stroke="#cbd5e1" stroke-width="2"/>
-                            <rect x="56" y="70" width="18" height="10" rx="5" fill="#94a3b8"/>
-                            <rect x="68" y="45" width="184" height="60" rx="30" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5"/>
-                            <rect x="75" y="52" width="170" height="46" rx="23" fill="none" stroke="${contrastText}" stroke-opacity="0.35" stroke-width="1.5"/>
-                            <circle cx="92" cy="75" r="6" fill="#f8fafc" stroke="${strokeHex}" stroke-width="2"/>
-                            <text id="keychain-svg-text" x="168" y="81" text-anchor="middle" fill="${contrastText}" fill-opacity="${textOpacity}" font-family="Inter, sans-serif" font-weight="700" font-size="16" letter-spacing="1.2">
-                                ${escapeHtml(displayLabel)}
-                            </text>
-                        </svg>
-                    `;
-                }
-                case 'koptelefoon-display':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Koptelefoon display">
-                            <ellipse cx="140" cy="130" rx="58" ry="10" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <rect x="133" y="42" width="14" height="88" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <path d="M106 42 Q140 28 174 42 L168 54 Q140 42 112 54 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <path d="M98 62 C98 22, 182 22, 182 62" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
-                            <rect x="88" y="56" width="16" height="32" rx="8" fill="#64748b"/>
-                            <rect x="176" y="56" width="16" height="32" rx="8" fill="#64748b"/>
-                        </svg>
-                    `;
-                case 'cosplay-vizier':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Cosplay vizier">
-                            <path d="M88 92 C88 38, 192 38, 192 92 L182 124 L140 134 L98 124 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5" stroke-linejoin="round"/>
-                            <path d="M100 76 L140 86 L180 76 L174 96 L140 104 L106 96 Z" fill="#0f172a"/>
-                            <path d="M140 38 L140 76" stroke="${contrastText}" stroke-opacity="0.45" stroke-width="3"/>
-                            <path d="M112 114 L132 119 M168 114 L148 119" stroke="${contrastText}" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"/>
-                        </svg>
-                    `;
-                case 'zwevend-display':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Zwevend display">
-                            <polygon points="85,125 195,125 180,108 100,108" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2" stroke-linejoin="round"/>
-                            <path d="M108 108 L108 42 L172 42" fill="none" stroke="${fillHex}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-                            <polygon points="140,56 164,70 164,96 140,110 116,96 116,70" fill="#cbd5e1" fill-opacity="0.55" stroke="#64748b" stroke-width="2"/>
-                            <path d="M140 56 L140 110 M116 70 L164 96 M164 70 L116 96" stroke="#64748b" stroke-width="1.5"/>
-                        </svg>
-                    `;
-                case 'gelede-draak':
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Gelede 3D-draak">
-                            <path d="M55 95 C80 55, 115 115, 145 75 C170 42, 200 95, 228 68" fill="none" stroke="${fillHex}" stroke-width="16" stroke-linecap="round"/>
-                            <path d="M55 95 C80 55, 115 115, 145 75 C170 42, 200 95, 228 68" fill="none" stroke="${strokeHex}" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
-                            <polygon points="222,58 248,66 226,80" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2" stroke-linejoin="round"/>
-                            <polygon points="220,56 212,42 228,54" fill="${fillHex}" stroke="${strokeHex}" stroke-width="1.5"/>
-                            <circle cx="233" cy="65" r="2" fill="${contrastText}"/>
-                        </svg>
-                    `;
-                default:
-                    return `
-                        <svg viewBox="0 0 280 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Bureau organizer">
-                            <rect x="75" y="72" width="130" height="54" rx="8" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2.5"/>
-                            <rect x="85" y="42" width="44" height="50" rx="6" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <rect x="136" y="56" width="58" height="36" rx="6" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/>
-                            <line x1="98" y1="24" x2="104" y2="42" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <line x1="114" y1="22" x2="112" y2="42" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-                        </svg>
-                    `;
-            }
+        function formatEuro(amount) {
+            return '€ ' + Number(amount || 0).toFixed(2).replace('.', ',');
         }
 
         /**
-         * Rendert alle 6 productkaarten in de carrousel
+         * Genereert een strakke transparante 3D-render SVG per product in de gekozen filamentkleur
+         */
+        function getProductSvg(product) {
+            if (!product) return '';
+            const c = FILAMENT_COLORS.find(col => col.name === product.selectedColor) || FILAMENT_COLORS[0];
+            const isLightFilament = product.selectedColor === 'Wit';
+            const textColor = isLightFilament ? '#0f172a' : '#ffffff';
+            const gradId = 'grad-' + product.id + '-' + product.selectedColor.replace(/\s+/g, '');
+
+            if (product.id === 'sleutelhanger') {
+                const rawName = (product.customName || '').trim();
+                const displayName = rawName ? escapeHtml(rawName.toUpperCase()) : 'JOUW NAAM';
+                const textOpacity = rawName ? '1' : '0.45';
+
+                return `
+                    <svg viewBox="0 0 280 140" class="w-full h-full max-h-36" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D Sleutelhanger preview">
+                        <!-- Metalen sleutelring -->
+                        <circle cx="42" cy="70" r="19" fill="none" stroke="#94a3b8" stroke-width="5"/>
+                        <circle cx="42" cy="70" r="19" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-dasharray="32 16"/>
+                        <!-- 3D Onderlaag -->
+                        <rect x="56" y="47" width="198" height="54" rx="27" fill="${c.dark}"/>
+                        <!-- Hoofdplaat sleutelhanger (effen filamentkleur zonder gradient) -->
+                        <rect x="56" y="42" width="198" height="54" rx="27" fill="${c.hex}" stroke="${c.border}" stroke-width="1.5"/>
+                        <!-- Bevestigingsringetje -->
+                        <circle cx="77" cy="69" r="7" fill="#f8fafc" stroke="${c.border}" stroke-width="2"/>
+                        <!-- 3D Reliëf tekst -->
+                        <text
+                            id="keychain-svg-text"
+                            x="166"
+                            y="75"
+                            text-anchor="middle"
+                            fill="${textColor}"
+                            fill-opacity="${textOpacity}"
+                            font-family="Inter, sans-serif"
+                            font-weight="800"
+                            font-size="18"
+                            letter-spacing="1.5"
+                        >${displayName}</text>
+                    </svg>
+                `;
+            }
+
+            if (product.id === 'koptelefoon-display') {
+                return `
+                    <svg viewBox="0 0 240 150" class="w-full h-full max-h-36 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Koptelefoon Display 3D">
+                        <defs>
+                            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="${c.light}"/>
+                                <stop offset="60%" stop-color="${c.hex}"/>
+                                <stop offset="100%" stop-color="${c.dark}"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="120" cy="132" rx="54" ry="11" fill="${c.dark}"/>
+                        <ellipse cx="120" cy="128" rx="54" ry="11" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <path d="M111 126 L114 34 L126 34 L129 126 Z" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <path d="M84 36 C84 22, 156 22, 156 36 L152 44 C152 33, 88 33, 88 44 Z" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                    </svg>
+                `;
+            }
+
+            if (product.id === 'zwevend-display') {
+                return `
+                    <svg viewBox="0 0 240 150" class="w-full h-full max-h-36 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zwevende Collectible Display 3D">
+                        <defs>
+                            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="${c.light}"/>
+                                <stop offset="55%" stop-color="${c.hex}"/>
+                                <stop offset="100%" stop-color="${c.dark}"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="52,124 120,140 188,124 188,133 120,148 52,133" fill="${c.dark}"/>
+                        <polygon points="120,108 188,124 120,140 52,124" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <rect x="115" y="54" width="10" height="68" rx="3" fill="${c.dark}"/>
+                        <polygon points="68,54 120,67 172,54 172,61 120,74 68,61" fill="${c.dark}"/>
+                        <polygon points="120,41 172,54 120,67 68,54" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <polygon points="120,16 138,24 120,32 102,24" fill="${c.light}" fill-opacity="0.7" stroke="${c.border}" stroke-width="1"/>
+                        <polygon points="102,24 120,32 120,51 102,43" fill="${c.hex}" fill-opacity="0.85" stroke="${c.border}" stroke-width="1"/>
+                        <polygon points="138,24 120,32 120,51 138,43" fill="${c.dark}" fill-opacity="0.85" stroke="${c.border}" stroke-width="1"/>
+                    </svg>
+                `;
+            }
+
+            if (product.id === 'gelede-draak') {
+                return `
+                    <svg viewBox="0 0 260 150" class="w-full h-full max-h-36 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gelede 3D-Draak">
+                        <defs>
+                            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="${c.light}"/>
+                                <stop offset="55%" stop-color="${c.hex}"/>
+                                <stop offset="100%" stop-color="${c.dark}"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="42" cy="108" rx="14" ry="8" transform="rotate(-20 42 108)" fill="${c.dark}"/>
+                        <ellipse cx="64" cy="100" rx="16" ry="10" transform="rotate(-15 64 100)" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <ellipse cx="89" cy="96" rx="18" ry="12" transform="rotate(5 89 96)" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <ellipse cx="116" cy="98" rx="19" ry="13" transform="rotate(15 116 98)" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <ellipse cx="144" cy="94" rx="18" ry="13" transform="rotate(-12 144 94)" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <ellipse cx="168" cy="80" rx="16" ry="12" transform="rotate(-35 168 80)" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                        <path d="M126 88 L104 38 L136 56 L152 34 L154 78 Z" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M174 66 L214 56 L222 68 L198 78 L176 76 Z" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M180 62 L162 42 L188 57 Z" fill="${c.light}" stroke="${c.border}" stroke-width="1"/>
+                        <circle cx="203" cy="64" r="2.2" fill="${textColor}"/>
+                    </svg>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 240 150" class="w-full h-full max-h-36 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modulaire Bureau Organizer 3D">
+                    <defs>
+                        <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${c.light}"/>
+                            <stop offset="60%" stop-color="${c.hex}"/>
+                            <stop offset="100%" stop-color="${c.dark}"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="56,42 96,30 136,42 96,54" fill="${c.light}" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="56,42 96,54 96,122 56,110" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="136,42 96,54 96,122 136,110" fill="${c.dark}" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="116,66 154,55 190,66 152,77" fill="${c.light}" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="116,66 152,77 152,130 116,119" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="190,66 152,77 152,130 190,119" fill="${c.dark}" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="74,96 114,85 152,96 112,107" fill="${c.light}" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="74,96 112,107 112,134 74,123" fill="url(#${gradId})" stroke="${c.border}" stroke-width="1.2"/>
+                    <polygon points="152,96 112,107 112,134 152,123" fill="${c.dark}" stroke="${c.border}" stroke-width="1.2"/>
+                </svg>
+            `;
+        }
+
+        /**
+         * Toont een eigen transparante PNG/WebP (indien ingesteld) of de strakke transparante 3D-render
+         */
+        function renderProductVisual(product) {
+            const colorObj = FILAMENT_COLORS.find(col => col.name === product.selectedColor) || FILAMENT_COLORS[0];
+
+            if (product.imageUrl && product.imageUrl.trim() !== '') {
+                return `
+                    <div class="w-full h-full flex items-center justify-center relative">
+                        <img
+                            src="${escapeHtml(product.imageUrl)}"
+                            alt="${escapeHtml(product.title)}"
+                            class="max-h-36 w-auto object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        >
+                        <div class="hidden w-full h-full flex items-center justify-center">
+                            ${getProductSvg(product)}
+                        </div>
+                        <span class="absolute bottom-0 right-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs border border-slate-200/80 text-[11px] font-medium text-slate-700 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background-color: ${colorObj.hex};"></span>
+                            <span>${escapeHtml(product.selectedColor)}</span>
+                        </span>
+                    </div>
+                `;
+            }
+
+            return getProductSvg(product);
+        }
+
+        /**
+         * Bouwt alle productkaarten op in de horizontale carrousel
          */
         function renderProductCarousel() {
-            const carousel = document.getElementById('product-carousel');
-            if (!carousel) return;
+            const container = document.getElementById('product-carousel');
+            if (!container) return;
 
-            carousel.innerHTML = PRODUCTS.map(product => {
-                const colorButtons = FILAMENT_COLORS.map(color => {
-                    const isSelected = product.selectedColor === color.name;
+            container.innerHTML = PRODUCTS.map(product => {
+                const swatchesHtml = FILAMENT_COLORS.map(col => {
+                    const isSelected = product.selectedColor === col.name;
+                    const ringClass = isSelected
+                        ? 'ring-2 ring-offset-2 ring-slate-900 scale-110'
+                        : 'hover:scale-110 opacity-85 hover:opacity-100';
+
                     return `
                         <button
                             type="button"
-                            title="${color.name}"
-                            aria-label="Kies kleur ${color.name}"
-                            onclick="selectProductColor('${product.id}', '${color.name}')"
-                            style="background-color: ${color.hex}; border-color: ${color.border};"
-                            class="w-6 h-6 rounded-full border transition-transform ${isSelected ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'hover:scale-105'}"
+                            onclick="selectProductColor('${product.id}', '${col.name}')"
+                            title="Kleur: ${col.name}"
+                            aria-label="Kies kleur ${col.name} voor ${escapeHtml(product.title)}"
+                            class="w-6 h-6 rounded-full border border-slate-300 transition-all focus:outline-none ${ringClass}"
+                            style="background-color: ${col.hex};"
                         ></button>
                     `;
                 }).join('');
 
-                const keychainInputSection = product.isKeychain ? `
+                const keychainFieldHtml = product.isKeychain ? `
                     <div class="mt-3">
-                        <label for="keychain-name-input" class="block text-xs font-semibold text-slate-700 mb-1">
-                            Naam op sleutelhanger:
-                        </label>
-                        <p id="keychain-name-error" class="${product.hasValidationError ? '' : 'hidden'} text-red-600 text-xs font-semibold mb-1" role="alert">
+                        <p
+                            id="keychain-error-msg"
+                            class="${product.hasValidationError ? '' : 'hidden'} text-xs font-semibold text-red-600 mb-1"
+                        >
                             Vul je naam in
                         </p>
+                        <label for="keychain-name-input" class="sr-only">Typ je naam voor de sleutelhanger</label>
                         <input
                             type="text"
                             id="keychain-name-input"
-                            maxlength="14"
+                            maxlength="18"
                             value="${escapeHtml(product.customName || '')}"
-                            placeholder="Typ je naam..."
-                            oninput="updateKeychainName(this.value)"
-                            class="w-full rounded-xl border px-3 py-2 text-sm font-medium transition-colors focus:outline-none ${
+                            oninput="handleKeychainNameInput(this.value)"
+                            placeholder="Typ je naam (verplicht)..."
+                            class="w-full rounded-xl border px-3 py-2 text-sm transition-colors focus:outline-none ${
                                 product.hasValidationError
-                                    ? 'border-red-500 bg-red-50 text-red-900 placeholder-red-400 focus:border-red-600 focus:ring-2 focus:ring-red-200'
-                                    : 'border-slate-200 bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-400 focus:border-slate-900'
+                                    ? 'border-red-500 bg-red-50/70 text-red-900 placeholder:text-red-400 focus:border-red-600 focus:ring-2 focus:ring-red-500/20'
+                                    : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white'
                             }"
                         >
                     </div>
                 ` : '';
 
                 return `
-                    <article class="snap-start shrink-0 w-[280px] sm:w-[315px] rounded-2xl border border-slate-200 bg-white shadow-xs hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-                        <div id="product-svg-${product.id}" class="h-44 bg-slate-50 border-b border-slate-100 p-4 flex items-center justify-center">
-                            ${getProductSvg(product)}
-                        </div>
+                    <article class="snap-start shrink-0 w-[280px] sm:w-[305px] rounded-2xl border border-slate-200 bg-white flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-md hover:border-slate-300 transition-all group">
+                        <div>
+                            <!-- Product visual container -->
+                            <div class="h-44 bg-gradient-to-b from-slate-50 to-slate-100/80 border-b border-slate-100 p-4 flex items-center justify-center relative overflow-hidden">
+                                ${renderProductVisual(product)}
+                            </div>
 
-                        <div class="p-5 flex-1 flex flex-col justify-between">
-                            <div>
+                            <!-- Product tekst & opties -->
+                            <div class="p-5">
                                 <div class="flex items-start justify-between gap-2">
                                     <h3 class="text-base font-bold text-slate-900 leading-snug">
-                                        ${product.title}
+                                        ${escapeHtml(product.title)}
                                     </h3>
-                                    <span class="shrink-0 text-base font-bold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                                    <span class="text-base font-extrabold text-slate-900 shrink-0">
                                         ${formatEuro(product.price)}
                                     </span>
                                 </div>
 
-                                <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    ${product.description}
+                                <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                                    ${escapeHtml(product.description)}
                                 </p>
 
-                                ${keychainInputSection}
-                            </div>
+                                ${keychainFieldHtml}
 
-                            <div class="mt-5 pt-4 border-t border-slate-100">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-xs font-medium text-slate-500">
-                                        Kleur: <strong id="color-label-${product.id}" class="text-slate-800">${product.selectedColor}</strong>
-                                    </span>
-                                    <div class="flex items-center gap-1.5" id="swatches-${product.id}">
-                                        ${colorButtons}
+                                <!-- Filament kleurkeuze -->
+                                <div class="mt-4">
+                                    <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                                        <span>Kleur: <strong class="text-slate-800">${escapeHtml(product.selectedColor)}</strong></span>
+                                        <span class="text-[11px] text-slate-400">PLA+</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        ${swatchesHtml}
                                     </div>
                                 </div>
-
-                                <button
-                                    type="button"
-                                    id="add-btn-${product.id}"
-                                    onclick="addToCart('${product.id}')"
-                                    class="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                                    </svg>
-                                    <span>In winkelwagen</span>
-                                </button>
                             </div>
+                        </div>
+
+                        <!-- Bestelknop -->
+                        <div class="px-5 pb-5 pt-1">
+                            <button
+                                type="button"
+                                onclick="addToCart('${product.id}')"
+                                class="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>In winkelwagen</span>
+                            </button>
                         </div>
                     </article>
                 `;
@@ -1462,290 +1673,706 @@
         }
 
         /**
-         * Werkt live de sleutelhanger SVG-tekst en de validatiestatus bij tijdens het typen
-         */
-        function updateKeychainName(rawValue) {
-            const keychain = PRODUCTS.find(p => p.id === 'sleutelhanger');
-            if (!keychain) return;
-
-            const trimmed = rawValue.trim();
-            keychain.customName = trimmed;
-
-            const svgTextEl = document.getElementById('keychain-svg-text');
-            if (svgTextEl) {
-                if (trimmed.length > 0) {
-                    svgTextEl.textContent = trimmed.toUpperCase();
-                    svgTextEl.setAttribute('fill-opacity', '1');
-                } else {
-                    svgTextEl.textContent = 'JOUW NAAM';
-                    svgTextEl.setAttribute('fill-opacity', '0.45');
-                }
-            }
-
-            // Als er eerder een validatiefout was en het veld wordt leeggehaald, toon fout direct;
-            // zodra er een geldige naam staat, verwijder rode opmaak en waarschuwing direct.
-            if (trimmed.length > 0) {
-                setKeychainValidationError(false);
-            } else if (keychain.hasValidationError) {
-                setKeychainValidationError(true);
-            }
-        }
-
-        /**
-         * Zet de rode waarschuwingsopmaak aan of uit op het invoerveld van de sleutelhanger
-         */
-        function setKeychainValidationError(showError) {
-            const keychain = PRODUCTS.find(p => p.id === 'sleutelhanger');
-            if (keychain) {
-                keychain.hasValidationError = showError;
-            }
-
-            const inputEl = document.getElementById('keychain-name-input');
-            const errorEl = document.getElementById('keychain-name-error');
-            if (!inputEl || !errorEl) return;
-
-            const normalClasses = ['border-slate-200', 'bg-slate-50', 'focus:bg-white', 'text-slate-900', 'placeholder:text-slate-400', 'focus:border-slate-900'];
-            const errorClasses = ['border-red-500', 'bg-red-50', 'text-red-900', 'placeholder-red-400', 'focus:border-red-600', 'focus:ring-2', 'focus:ring-red-200'];
-
-            if (showError) {
-                errorEl.classList.remove('hidden');
-                inputEl.setAttribute('aria-invalid', 'true');
-                inputEl.classList.remove(...normalClasses);
-                inputEl.classList.add(...errorClasses);
-            } else {
-                errorEl.classList.add('hidden');
-                inputEl.removeAttribute('aria-invalid');
-                inputEl.classList.remove(...errorClasses);
-                inputEl.classList.add(...normalClasses);
-            }
-        }
-
-        /**
-         * Wijzigt de filamentkleur van een productkaart en werkt de SVG & bolletjes direct bij
-         */
-        function selectProductColor(productId, colorName) {
-            const product = PRODUCTS.find(p => p.id === productId);
-            if (!product) return;
-
-            product.selectedColor = colorName;
-
-            const svgWrapper = document.getElementById('product-svg-' + productId);
-            if (svgWrapper) {
-                svgWrapper.innerHTML = getProductSvg(product);
-            }
-
-            const labelEl = document.getElementById('color-label-' + productId);
-            if (labelEl) {
-                labelEl.textContent = colorName;
-            }
-
-            const swatchesEl = document.getElementById('swatches-' + productId);
-            if (swatchesEl) {
-                swatchesEl.innerHTML = FILAMENT_COLORS.map(color => {
-                    const isSelected = product.selectedColor === color.name;
-                    return `
-                        <button
-                            type="button"
-                            title="${color.name}"
-                            aria-label="Kies kleur ${color.name}"
-                            onclick="selectProductColor('${product.id}', '${color.name}')"
-                            style="background-color: ${color.hex}; border-color: ${color.border};"
-                            class="w-6 h-6 rounded-full border transition-transform ${isSelected ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'hover:scale-105'}"
-                        ></button>
-                    `;
-                }).join('');
-            }
-        }
-
-        /**
-         * Scrollt de horizontale carrousel vloeiend naar links (-1) of rechts (1)
+         * Scrollt de productcarrousel naar links (-1) of rechts (1)
          */
         function scrollCarousel(direction) {
-            const carousel = document.getElementById('product-carousel');
-            if (!carousel) return;
-
-            carousel.scrollBy({
-                left: 335 * direction,
+            const container = document.getElementById('product-carousel');
+            if (!container) return;
+            container.scrollBy({
+                left: direction * 325,
                 behavior: 'smooth'
             });
         }
 
         /**
-         * Toont een subtiele bevestigingsmelding onderaan het scherm
+         * Wijzigt de geselecteerde filamentkleur van een product in de carrousel
          */
-        function showToast(message) {
-            const toast = document.getElementById('toast-notification');
-            const toastMsg = document.getElementById('toast-message');
-            if (!toast || !toastMsg) return;
-
-            toastMsg.textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-2');
-            }, 2400);
+        function selectProductColor(productId, colorName) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+            product.selectedColor = colorName;
+            renderProductCarousel();
         }
 
         /**
-         * Voegt een product toe aan de winkelwagen (met verplichte naamcontrole voor sleutelhanger)
+         * Werkt de sleutelhangernaam live bij in de 3D-preview en valideert invoer
+         */
+        function handleKeychainNameInput(value) {
+            const keychain = PRODUCTS.find(p => p.id === 'sleutelhanger');
+            if (!keychain) return;
+
+            const hadTextBefore = (keychain.customName || '').trim().length > 0;
+            keychain.customName = value;
+            const trimmed = value.trim();
+
+            if (trimmed.length > 0) {
+                keychain.hasValidationError = false;
+            } else if (hadTextBefore) {
+                keychain.hasValidationError = true;
+            }
+
+            // Live 3D SVG tekst bijwerken zonder focus uit het invoerveld te halen
+            const svgText = document.getElementById('keychain-svg-text');
+            if (svgText) {
+                svgText.textContent = trimmed ? trimmed.toUpperCase() : 'JOUW NAAM';
+                svgText.setAttribute('fill-opacity', trimmed ? '1' : '0.45');
+            }
+
+            // Rode foutmelding & veld-styling live bijwerken
+            const errorMsg = document.getElementById('keychain-error-msg');
+            const inputEl = document.getElementById('keychain-name-input');
+            if (errorMsg && inputEl) {
+                if (keychain.hasValidationError) {
+                    errorMsg.classList.remove('hidden');
+                    inputEl.className = 'w-full rounded-xl border px-3 py-2 text-sm transition-colors focus:outline-none border-red-500 bg-red-50/70 text-red-900 placeholder:text-red-400 focus:border-red-600 focus:ring-2 focus:ring-red-500/20';
+                } else {
+                    errorMsg.classList.add('hidden');
+                    inputEl.className = 'w-full rounded-xl border px-3 py-2 text-sm transition-colors focus:outline-none border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white';
+                }
+            }
+        }
+
+        /**
+         * Voegt een kant-en-klaar product toe aan de winkelwagen (met verplichte naamcheck op sleutelhanger)
          */
         function addToCart(productId) {
             const product = PRODUCTS.find(p => p.id === productId);
             if (!product) return;
 
+            let trimmedName = '';
             if (product.isKeychain) {
-                const inputEl = document.getElementById('keychain-name-input');
-                const enteredName = inputEl ? inputEl.value.trim() : (product.customName || '').trim();
-                product.customName = enteredName;
-
-                if (!enteredName) {
-                    setKeychainValidationError(true);
-                    if (inputEl) inputEl.focus();
+                trimmedName = (product.customName || '').trim();
+                if (!trimmedName) {
+                    product.hasValidationError = true;
+                    renderProductCarousel();
+                    const inputEl = document.getElementById('keychain-name-input');
+                    if (inputEl) {
+                        inputEl.focus();
+                    }
                     return;
                 }
-                setKeychainValidationError(false);
             }
 
-            const formattedName = product.isKeychain ? product.customName.toUpperCase() : '';
-            const itemTitle = product.isKeychain
-                ? 'Sleutelhanger met naam: ' + formattedName
-                : product.title;
-            const customDetail = 'Kleur: ' + product.selectedColor;
-            const itemKey = product.id + '-' + product.selectedColor + '-' + formattedName;
-
+            const itemKey = `${product.id}__${product.selectedColor}__${trimmedName}`;
             const existing = cart.find(item => item.key === itemKey);
+
             if (existing) {
                 existing.qty += 1;
             } else {
+                const subtitleParts = [`Kleur: ${product.selectedColor}`];
+                if (trimmedName) {
+                    subtitleParts.push(`Naam: "${trimmedName}"`);
+                }
+
                 cart.push({
                     key: itemKey,
-                    title: itemTitle,
-                    detail: customDetail,
+                    title: product.title,
+                    color: product.selectedColor,
                     price: product.price,
+                    details: subtitleParts.join(' • '),
                     qty: 1
                 });
             }
 
             updateCartUI();
-            showToast(itemTitle + ' toegevoegd aan winkelwagen');
+            showToast(`${product.title} toegevoegd aan winkelwagen`);
+        }
 
-            const btn = document.getElementById('add-btn-' + productId);
-            if (btn) {
-                btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-                btn.classList.add('bg-emerald-600');
-                btn.innerHTML = `
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>Toegevoegd!</span>
-                `;
-                setTimeout(() => {
-                    btn.classList.remove('bg-emerald-600');
-                    btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-                    btn.innerHTML = `
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span>In winkelwagen</span>
-                    `;
-                }, 1100);
+        /**
+         * Opent de modal voor het uploaden van een eigen 3D-model
+         */
+        function openCustomModelModal() {
+            const modal = document.getElementById('custom-model-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            updateCustomEstimate();
+        }
+
+        /**
+         * Sluit de modal voor het uploaden van een eigen 3D-model
+         */
+        function closeCustomModelModal() {
+            const modal = document.getElementById('custom-model-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+        }
+
+        function handleFileDragOver(event) {
+            event.preventDefault();
+            const zone = document.getElementById('drop-zone');
+            if (zone) zone.classList.add('border-slate-900', 'bg-slate-100');
+        }
+
+        function handleFileDragLeave(event) {
+            event.preventDefault();
+            const zone = document.getElementById('drop-zone');
+            if (zone) zone.classList.remove('border-slate-900', 'bg-slate-100');
+        }
+
+        function handleFileDrop(event) {
+            event.preventDefault();
+            const zone = document.getElementById('drop-zone');
+            if (zone) zone.classList.remove('border-slate-900', 'bg-slate-100');
+
+            if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+                handleFileSelect(event.dataTransfer.files[0]);
             }
         }
 
         /**
-         * Werkt winkelwagen-teller, lijst en totaalprijs bij
+         * Verwerkt een geüpload 3D-bestand en analyseert echte afmetingen/volume bij .STL bestanden
+         */
+        function handleFileSelect(file) {
+            const errorEl = document.getElementById('file-error-msg');
+            if (!file) return;
+
+            const allowedExt = ['stl', 'obj', '3mf', 'step', 'stp'];
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+            if (!allowedExt.includes(ext)) {
+                if (errorEl) {
+                    errorEl.textContent = 'Ongeldig bestandstype. Kies een .STL, .OBJ, .3MF of .STEP bestand.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (file.size > 100 * 1024 * 1024) {
+                if (errorEl) {
+                    errorEl.textContent = 'Bestand is groter dan 100 MB. Kies een compacter 3D-model.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            uploadedModelFile = file;
+            analyzedStlStats = null;
+            if (errorEl) errorEl.classList.add('hidden');
+
+            const emptyState = document.getElementById('drop-zone-empty');
+            const selectedState = document.getElementById('drop-zone-selected');
+            const extBadge = document.getElementById('selected-file-ext');
+            const nameEl = document.getElementById('selected-file-name');
+            const sizeEl = document.getElementById('selected-file-size');
+            const dimsEl = document.getElementById('selected-file-dimensions');
+
+            if (emptyState) emptyState.classList.add('hidden');
+            if (selectedState) selectedState.classList.remove('hidden');
+            if (extBadge) extBadge.textContent = ext.toUpperCase();
+            if (nameEl) nameEl.textContent = file.name;
+            if (sizeEl) {
+                const mb = (file.size / (1024 * 1024)).toFixed(2);
+                sizeEl.textContent = `${mb} MB • Klaar voor analyse`;
+            }
+            if (dimsEl) {
+                dimsEl.classList.add('hidden');
+                dimsEl.textContent = '';
+            }
+
+            // Indien .STL: lees werkelijke 3D-geometrie uit voor nauwkeurige afmetingen en volume
+            if (ext === 'stl' && typeof file.arrayBuffer === 'function') {
+                file.arrayBuffer()
+                    .then(buffer => {
+                        const stats = parseStlGeometry(buffer);
+                        if (stats && stats.triangles > 0) {
+                            analyzedStlStats = stats;
+                            if (dimsEl) {
+                                dimsEl.textContent = `Afmetingen: ${Math.round(stats.dx)} × ${Math.round(stats.dy)} × ${Math.round(stats.dz)} mm • Volume: ${stats.volumeCm3.toFixed(1)} cm³`;
+                                dimsEl.classList.remove('hidden');
+                            }
+                        }
+                        updateCustomEstimate();
+                    })
+                    .catch(() => {
+                        updateCustomEstimate();
+                    });
+            } else {
+                updateCustomEstimate();
+            }
+        }
+
+        /**
+         * Analyseert Binary en ASCII .STL bestanden om afmetingen (mm) en echt mesh-volume (cm³) te berekenen
+         */
+        function parseStlGeometry(buffer) {
+            try {
+                const dataView = new DataView(buffer);
+                let isBinary = false;
+
+                if (buffer.byteLength >= 84) {
+                    const triCount = dataView.getUint32(80, true);
+                    const expectedBytes = 84 + triCount * 50;
+                    if (expectedBytes === buffer.byteLength) {
+                        isBinary = true;
+                    }
+                }
+
+                let minX = Infinity, minY = Infinity, minZ = Infinity;
+                let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+                let signedVolume6 = 0;
+                let triangles = 0;
+
+                if (isBinary) {
+                    const triCount = dataView.getUint32(80, true);
+                    for (let i = 0; i < triCount; i++) {
+                        const offset = 84 + i * 50;
+                        const x1 = dataView.getFloat32(offset + 12, true);
+                        const y1 = dataView.getFloat32(offset + 16, true);
+                        const z1 = dataView.getFloat32(offset + 20, true);
+                        const x2 = dataView.getFloat32(offset + 24, true);
+                        const y2 = dataView.getFloat32(offset + 28, true);
+                        const z2 = dataView.getFloat32(offset + 32, true);
+                        const x3 = dataView.getFloat32(offset + 36, true);
+                        const y3 = dataView.getFloat32(offset + 40, true);
+                        const z3 = dataView.getFloat32(offset + 44, true);
+
+                        minX = Math.min(minX, x1, x2, x3);
+                        minY = Math.min(minY, y1, y2, y3);
+                        minZ = Math.min(minZ, z1, z2, z3);
+                        maxX = Math.max(maxX, x1, x2, x3);
+                        maxY = Math.max(maxY, y1, y2, y3);
+                        maxZ = Math.max(maxZ, z1, z2, z3);
+
+                        signedVolume6 += (
+                            x1 * (y2 * z3 - y3 * z2) -
+                            y1 * (x2 * z3 - x3 * z2) +
+                            z1 * (x2 * y3 - x3 * y2)
+                        );
+                        triangles++;
+                    }
+                } else {
+                    const text = new TextDecoder().decode(buffer);
+                    const vertexRegex = /vertex\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/g;
+                    const verts = [];
+                    let match;
+                    while ((match = vertexRegex.exec(text)) !== null) {
+                        verts.push([parseFloat(match[1]), parseFloat(match[2]), parseFloat(match[3])]);
+                        if (verts.length === 3) {
+                            const [v1, v2, v3] = verts;
+                            minX = Math.min(minX, v1[0], v2[0], v3[0]);
+                            minY = Math.min(minY, v1[1], v2[1], v3[1]);
+                            minZ = Math.min(minZ, v1[2], v2[2], v3[2]);
+                            maxX = Math.max(maxX, v1[0], v2[0], v3[0]);
+                            maxY = Math.max(maxY, v1[1], v2[1], v3[1]);
+                            maxZ = Math.max(maxZ, v1[2], v2[2], v3[2]);
+
+                            signedVolume6 += (
+                                v1[0] * (v2[1] * v3[2] - v3[1] * v2[2]) -
+                                v1[1] * (v2[0] * v3[2] - v3[0] * v2[2]) +
+                                v1[2] * (v2[0] * v3[1] - v3[0] * v2[1])
+                            );
+                            triangles++;
+                            verts.length = 0;
+                        }
+                    }
+                }
+
+                if (triangles === 0 || !isFinite(minX)) return null;
+
+                const dx = Math.max(1, maxX - minX);
+                const dy = Math.max(1, maxY - minY);
+                const dz = Math.max(1, maxZ - minZ);
+                const rawVolumeMm3 = Math.abs(signedVolume6) / 6;
+                const volumeCm3 = Math.max(1, rawVolumeMm3 / 1000);
+
+                return { dx, dy, dz, volumeCm3, triangles };
+            } catch (err) {
+                return null;
+            }
+        }
+
+        /**
+         * Berekent een realistische, scherpe studioprijs en printtijd op basis van echt volume en infill
+         */
+        function updateCustomEstimate() {
+            const matSelect = document.getElementById('custom-material');
+            const infillSelect = document.getElementById('custom-infill');
+            const priceEl = document.getElementById('estimate-price');
+            const timeEl = document.getElementById('estimate-time');
+
+            const matMult = matSelect ? parseFloat(matSelect.selectedOptions[0]?.dataset.mult || '1') : 1;
+            const infillMult = infillSelect ? parseFloat(infillSelect.selectedOptions[0]?.dataset.mult || '1') : 1;
+
+            let volumeCm3 = 22; // Standaard schatting voor middelgroot model
+            if (analyzedStlStats && analyzedStlStats.volumeCm3 > 0) {
+                volumeCm3 = analyzedStlStats.volumeCm3;
+            } else if (uploadedModelFile) {
+                const fileMb = uploadedModelFile.size / (1024 * 1024);
+                volumeCm3 = Math.min(180, Math.max(8, 12 + fileMb * 14));
+            }
+
+            // Omdat 3D-prints grotendeels hol zijn (15-25% infill), telt het infill-percentage maar deels mee
+            const effectiveFillFactor = 0.35 + 0.65 * infillMult;
+            const rawPrice = (3.50 + volumeCm3 * 0.13 * effectiveFillFactor) * matMult;
+            const roundedPrice = Math.max(4.50, Math.round(rawPrice * 4) / 4);
+            currentEstimatedPrice = roundedPrice;
+
+            const estMinutes = Math.max(20, Math.round(20 + volumeCm3 * 0.95 * effectiveFillFactor));
+            let formattedTime = `~${estMinutes} min`;
+            if (estMinutes >= 60) {
+                const hrs = Math.floor(estMinutes / 60);
+                const mins = estMinutes % 60;
+                formattedTime = mins > 0 ? `~${hrs} uur ${mins} min` : `~${hrs} uur`;
+            }
+
+            if (priceEl) priceEl.textContent = formatEuro(roundedPrice);
+            if (timeEl) timeEl.textContent = `Geschatte printtijd: ${formattedTime}`;
+        }
+
+        /**
+         * Voegt het geüploade eigen 3D-model toe aan de winkelwagen
+         */
+        function addCustomModelToCart(event) {
+            event.preventDefault();
+            const errorEl = document.getElementById('file-error-msg');
+
+            if (!uploadedModelFile) {
+                if (errorEl) {
+                    errorEl.textContent = 'Upload eerst een geldig 3D-bestand (.stl, .obj, .3mf of .step).';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const material = document.getElementById('custom-material')?.value || 'PLA+';
+            const color = document.getElementById('custom-color')?.value || 'Zwart';
+            const infill = document.getElementById('custom-infill')?.value || '15% Infill (Standaard)';
+            const notes = (document.getElementById('custom-notes')?.value || '').trim();
+
+            const detailParts = [material, color, infill];
+            if (analyzedStlStats) {
+                detailParts.push(`${Math.round(analyzedStlStats.dx)}×${Math.round(analyzedStlStats.dy)}×${Math.round(analyzedStlStats.dz)} mm`);
+            }
+            if (notes) {
+                detailParts.push(`Notitie: ${notes}`);
+            }
+
+            const customKey = `custom__${uploadedModelFile.name}__${material}__${color}__${infill}__${Date.now()}`;
+            cart.push({
+                key: customKey,
+                title: `Custom 3D Print: ${uploadedModelFile.name}`,
+                color: color,
+                price: currentEstimatedPrice,
+                details: detailParts.join(' • '),
+                qty: 1
+            });
+
+            updateCartUI();
+            closeCustomModelModal();
+            showToast(`"${uploadedModelFile.name}" toegevoegd aan winkelwagen`);
+
+            // Reset formulier voor een volgend bestand
+            uploadedModelFile = null;
+            analyzedStlStats = null;
+            const form = document.getElementById('custom-model-form');
+            if (form) form.reset();
+            const emptyState = document.getElementById('drop-zone-empty');
+            const selectedState = document.getElementById('drop-zone-selected');
+            if (emptyState) emptyState.classList.remove('hidden');
+            if (selectedState) selectedState.classList.add('hidden');
+            updateCustomEstimate();
+        }
+
+        /**
+         * Verwerkt de definitieve bestelling, slaat deze op in Google Sheets via Apps Script en toont de orderbevestiging
+         */
+        async function submitOrder(event) {
+            event.preventDefault();
+            if (cart.length === 0) return;
+
+            const submitBtn = document.getElementById('submit-order-btn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Bestelling opslaan...';
+            }
+
+            const name = (document.getElementById('order-name')?.value || '').trim();
+            const email = (document.getElementById('order-email')?.value || '').trim();
+            const method = document.querySelector('input[name="delivery-method"]:checked')?.value || 'shipping';
+            const street = (document.getElementById('order-street')?.value || '').trim();
+            const zip = (document.getElementById('order-zip')?.value || '').trim();
+            const city = (document.getElementById('order-city')?.value || '').trim();
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const shipping = method === 'pickup' || subtotal >= 35 ? 0 : 4.95;
+            const total = subtotal + shipping;
+            const orderNumber = `#3D-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            const deliveryLabel = method === 'shipping' ? 'Verzending' : 'Afhalen';
+            const addressLabel = method === 'shipping'
+                ? `${street}, ${zip} ${city}`
+                : 'Afhalen bij 3Displays Studio (op afspraak)';
+
+            // Gegevens klaarmaken voor Google Sheets (product, kleur, aantal en prijs per regel)
+            const orderPayload = {
+                orderNumber: orderNumber,
+                timestamp: new Date().toISOString(),
+                customer: {
+                    name: name,
+                    email: email,
+                    deliveryMethod: deliveryLabel,
+                    address: addressLabel
+                },
+                items: cart.map(item => ({
+                    product: item.title,
+                    kleur: item.color || 'Standaard',
+                    aantal: item.qty,
+                    prijs: Number(item.price.toFixed(2)),
+                    totaalprijs: Number((item.price * item.qty).toFixed(2)),
+                    details: item.details || ''
+                })),
+                shippingCost: Number(shipping.toFixed(2)),
+                orderTotal: Number(total.toFixed(2))
+            };
+
+            let syncState = 'not_configured';
+            const activeUrl = (appsScriptUrl || '').trim();
+
+            if (activeUrl) {
+                try {
+                    await fetch(activeUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(orderPayload)
+                    });
+                    syncState = 'synced';
+                } catch (err) {
+                    syncState = 'error';
+                }
+            }
+
+            const orderNumEl = document.getElementById('confirmed-order-number');
+            const summaryEl = document.getElementById('confirmed-order-summary');
+            const syncStatusEl = document.getElementById('sheets-sync-status');
+
+            if (orderNumEl) orderNumEl.textContent = orderNumber;
+
+            if (syncStatusEl) {
+                if (syncState === 'synced') {
+                    syncStatusEl.innerHTML = `
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
+                            <span>✓ Opgeslagen in Google Sheets</span>
+                        </span>
+                    `;
+                } else if (syncState === 'error') {
+                    syncStatusEl.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 text-amber-800">
+                            <span>Kon niet verbinden met Google Sheets.</span>
+                            <button type="button" onclick="openAppsScriptModal()" class="underline font-semibold">Controleer URL</button>
+                        </div>
+                    `;
+                } else {
+                    syncStatusEl.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 text-emerald-800">
+                            <span>Google Sheets URL nog niet ingesteld.</span>
+                            <button type="button" onclick="openAppsScriptModal()" class="underline font-semibold">Nu koppelen</button>
+                        </div>
+                    `;
+                }
+            }
+
+            const itemsLinesHtml = cart.map(item => `
+                <div class="flex items-start justify-between gap-2 py-1 border-b border-slate-200/70 last:border-none">
+                    <div>
+                        <p class="font-semibold text-slate-900">${item.qty}× ${escapeHtml(item.title)}</p>
+                        <p class="text-[11px] text-slate-500">${escapeHtml(item.details)}</p>
+                    </div>
+                    <span class="font-bold text-slate-900 shrink-0">${formatEuro(item.price * item.qty)}</span>
+                </div>
+            `).join('');
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <p><strong class="text-slate-900">Klant:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</p>
+                    <p><strong class="text-slate-900">Bezorging:</strong> ${escapeHtml(addressLabel)}</p>
+                    <div class="pt-2 space-y-1">${itemsLinesHtml}</div>
+                    <div class="pt-2 border-t border-slate-200 flex items-center justify-between font-bold text-slate-900 text-sm">
+                        <span>Totaalbedrag</span>
+                        <span>${formatEuro(total)}</span>
+                    </div>
+                `;
+            }
+
+            lastConfirmedOrderText = [
+                `3Displays Orderbevestiging ${orderNumber}`,
+                `Klant: ${name} (${email})`,
+                `Bezorging: ${addressLabel}`,
+                `Items:`,
+                ...cart.map(i => `- ${i.qty}x ${i.title} | Kleur: ${i.color || 'Standaard'} | Prijs: ${formatEuro(i.price)} (Totaal: ${formatEuro(i.price * i.qty)})`),
+                `Totaalbedrag: ${formatEuro(total)}`
+            ].join('\n');
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Bestelling plaatsen';
+            }
+
+            cart = [];
+            updateCartUI();
+            setCartStep('confirmed');
+        }
+
+        /**
+         * Opent en sluit de Google Apps Script configuratie-modal
+         */
+        function openAppsScriptModal() {
+            const modal = document.getElementById('apps-script-modal');
+            const input = document.getElementById('apps-script-url-input');
+            if (input) input.value = appsScriptUrl || '';
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeAppsScriptModal() {
+            const modal = document.getElementById('apps-script-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveAppsScriptUrl(event) {
+            event.preventDefault();
+            const input = document.getElementById('apps-script-url-input');
+            appsScriptUrl = (input?.value || '').trim();
+            closeAppsScriptModal();
+            showToast(appsScriptUrl ? 'Google Sheets Web App URL gekoppeld!' : 'Google Sheets URL gewist');
+        }
+
+        function copyAppsScriptCode() {
+            const codeEl = document.getElementById('apps-script-code-block');
+            if (!codeEl) return;
+            try {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = codeEl.textContent;
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempArea);
+                showToast('Apps Script code gekopieerd!');
+            } catch (err) {
+                showToast('Kopiëren niet gelukt');
+            }
+        }
+
+        /**
+         * Wisselt tussen de 3 stappen in de winkelwagen ('items', 'details', 'confirmed')
+         */
+        function setCartStep(step) {
+            const stepItems = document.getElementById('cart-step-items');
+            const stepDetails = document.getElementById('cart-step-details');
+            const stepConfirmed = document.getElementById('cart-step-confirmed');
+            const titleEl = document.getElementById('cart-drawer-title');
+            const subEl = document.getElementById('cart-drawer-subtitle');
+
+            if (stepItems) stepItems.classList.toggle('hidden', step !== 'items');
+            if (stepDetails) stepDetails.classList.toggle('hidden', step !== 'details');
+            if (stepConfirmed) stepConfirmed.classList.toggle('hidden', step !== 'confirmed');
+
+            if (titleEl && subEl) {
+                if (step === 'items') {
+                    titleEl.textContent = 'Jouw Winkelwagen';
+                    subEl.textContent = 'Controleer je items en rond je bestelling af';
+                } else if (step === 'details') {
+                    titleEl.textContent = 'Bezorg- & Klantgegevens';
+                    subEl.textContent = 'Vul je gegevens in om je printopdracht te plaatsen';
+                } else if (step === 'confirmed') {
+                    titleEl.textContent = 'Orderbevestiging';
+                    subEl.textContent = 'Je 3D-printopdracht is succesvol geregistreerd';
+                }
+            }
+
+            if (step === 'details') {
+                toggleAddressFields();
+            }
+        }
+
+        /**
+         * Werkt alle winkelwagen-tellers, items en totaalbedragen bij
          */
         function updateCartUI() {
-            saveCartToStorage();
-
             const badge = document.getElementById('cart-badge');
             const container = document.getElementById('cart-items-container');
             const subtotalEl = document.getElementById('cart-subtotal-price');
             const shippingEl = document.getElementById('cart-shipping-price');
             const totalEl = document.getElementById('cart-total-price');
             const checkoutBtn = document.getElementById('checkout-btn');
+            const shippingOptionSub = document.getElementById('shipping-option-sub');
 
-            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-            const subtotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            const shippingCost = subtotalPrice === 0 ? 0 : (subtotalPrice >= 35 ? 0 : 4.95);
-            const grandTotal = subtotalPrice + shippingCost;
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const shipping = subtotal === 0 || subtotal >= 35 ? 0 : 4.95;
+            const total = subtotal + shipping;
 
             if (badge) {
-                badge.textContent = totalItems;
-                if (totalItems > 0) {
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
+                badge.textContent = String(totalQty);
+                badge.classList.toggle('hidden', totalQty === 0);
             }
 
-            if (subtotalEl) subtotalEl.textContent = formatEuro(subtotalPrice);
-            if (shippingEl) {
-                shippingEl.textContent = subtotalPrice === 0
-                    ? '€ 0,00'
-                    : (shippingCost === 0 ? 'Gratis' : formatEuro(shippingCost));
+            if (subtotalEl) subtotalEl.textContent = formatEuro(subtotal);
+            if (shippingEl) shippingEl.textContent = shipping === 0 && subtotal > 0 ? 'Gratis' : formatEuro(shipping);
+            if (totalEl) totalEl.textContent = formatEuro(total);
+            if (shippingOptionSub) {
+                shippingOptionSub.textContent = subtotal >= 35 ? 'Gratis (vanaf € 35,-)' : '€ 4,95 (PostNL)';
             }
-            if (totalEl) totalEl.textContent = formatEuro(grandTotal);
-
-            const shippingSubLabel = document.getElementById('shipping-option-sub');
-            if (shippingSubLabel) {
-                shippingSubLabel.textContent = subtotalPrice >= 35 ? 'Gratis (vanaf € 35,-)' : '€ 4,95 (PostNL)';
-            }
-
             if (checkoutBtn) {
                 checkoutBtn.disabled = cart.length === 0;
             }
-
-            updateCheckoutFinalTotal();
 
             if (!container) return;
 
             if (cart.length === 0) {
                 container.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
-                        <svg class="w-12 h-12 mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                        </svg>
-                        <p class="text-sm font-medium text-slate-600">Je winkelwagen is nog leeg</p>
-                        <p class="text-xs text-slate-400 mt-1">Kies een kant-en-klare print of upload je eigen 3D-model.</p>
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">Je winkelwagen is nog leeg</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-xs">
+                            Kies een kant-en-klare 3D-print uit de carrousel of upload je eigen 3D-model.
+                        </p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = cart.map((item, index) => `
-                <div class="p-4 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <h4 class="text-sm font-bold text-slate-900 break-words">${escapeHtml(item.title)}</h4>
-                        <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.detail)}</p>
-                        <p class="text-sm font-semibold text-slate-900 mt-2">${formatEuro(item.price * item.qty)}</p>
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-slate-900 leading-snug break-words">
+                            ${escapeHtml(item.title)}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            ${escapeHtml(item.details)}
+                        </p>
+                        <div class="mt-3 flex items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="changeCartQty(${idx}, -1)"
+                                aria-label="Aantal verlagen"
+                                class="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-sm flex items-center justify-center"
+                            >-</button>
+                            <span class="text-xs font-bold text-slate-900 min-w-[1.25rem] text-center">${item.qty}</span>
+                            <button
+                                type="button"
+                                onclick="changeCartQty(${idx}, 1)"
+                                aria-label="Aantal verhogen"
+                                class="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-sm flex items-center justify-center"
+                            >+</button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+
+                    <div class="text-right shrink-0 flex flex-col items-end justify-between self-stretch">
+                        <span class="text-sm font-extrabold text-slate-900">
+                            ${formatEuro(item.price * item.qty)}
+                        </span>
                         <button
                             type="button"
-                            onclick="changeCartQty(${index}, -1)"
-                            aria-label="Verminder aantal"
-                            class="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold"
-                        >-</button>
-                        <span class="w-6 text-center text-sm font-semibold text-slate-900">${item.qty}</span>
-                        <button
-                            type="button"
-                            onclick="changeCartQty(${index}, 1)"
-                            aria-label="Verhoog aantal"
-                            class="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold"
-                        >+</button>
-                        <button
-                            type="button"
-                            onclick="removeCartItem(${index})"
-                            aria-label="Verwijder item"
-                            class="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            onclick="removeCartItem(${idx})"
+                            class="text-xs text-slate-400 hover:text-red-600 transition-colors mt-4"
                         >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
+                            Verwijder
                         </button>
                     </div>
                 </div>
@@ -1766,452 +2393,143 @@
             updateCartUI();
         }
 
-        function setCartStep(step) {
-            const stepItems = document.getElementById('cart-step-items');
-            const stepDetails = document.getElementById('cart-step-details');
-            const stepConfirmed = document.getElementById('cart-step-confirmed');
-            const titleEl = document.getElementById('cart-drawer-title');
-            const subtitleEl = document.getElementById('cart-drawer-subtitle');
-
-            [stepItems, stepDetails, stepConfirmed].forEach(el => {
-                if (el) el.classList.add('hidden');
-            });
-
-            if (step === 'details') {
-                if (stepDetails) stepDetails.classList.remove('hidden');
-                if (titleEl) titleEl.textContent = 'Bezorg- & Klantgegevens';
-                if (subtitleEl) subtitleEl.textContent = 'Waar mogen we je 3D-prints naartoe sturen?';
-                toggleAddressFields();
-                updateCheckoutFinalTotal();
-            } else if (step === 'confirmed') {
-                if (stepConfirmed) stepConfirmed.classList.remove('hidden');
-                if (titleEl) titleEl.textContent = 'Orderbevestiging';
-                if (subtitleEl) subtitleEl.textContent = 'Je bestelling staat klaar in de printwachtrij';
-            } else {
-                if (stepItems) stepItems.classList.remove('hidden');
-                if (titleEl) titleEl.textContent = 'Jouw Winkelwagen';
-                if (subtitleEl) subtitleEl.textContent = 'Controleer je items en rond je bestelling af';
-            }
-        }
-
+        /**
+         * Schakelt adresvelden in/uit op basis van gekozen bezorgmethode en werkt het eindtotaal bij
+         */
         function toggleAddressFields() {
-            const methodInput = document.querySelector('input[name="delivery-method"]:checked');
-            const isPickup = methodInput && methodInput.value === 'pickup';
-            const addressContainer = document.getElementById('shipping-address-fields');
+            const method = document.querySelector('input[name="delivery-method"]:checked')?.value || 'shipping';
+            const addressWrapper = document.getElementById('shipping-address-fields');
             const streetInput = document.getElementById('order-street');
             const zipInput = document.getElementById('order-zip');
             const cityInput = document.getElementById('order-city');
+            const finalTotalEl = document.getElementById('checkout-final-total');
 
-            if (addressContainer) {
-                addressContainer.classList.toggle('hidden', isPickup);
-            }
-            [streetInput, zipInput, cityInput].forEach(inp => {
-                if (inp) inp.required = !isPickup;
-            });
-            updateCheckoutFinalTotal();
-        }
+            const isShipping = method === 'shipping';
+            if (addressWrapper) addressWrapper.classList.toggle('hidden', !isShipping);
+            if (streetInput) streetInput.required = isShipping;
+            if (zipInput) zipInput.required = isShipping;
+            if (cityInput) cityInput.required = isShipping;
 
-        function updateCheckoutFinalTotal() {
-            const subtotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            const methodInput = document.querySelector('input[name="delivery-method"]:checked');
-            const isPickup = methodInput && methodInput.value === 'pickup';
-            const shippingCost = (subtotalPrice === 0 || isPickup || subtotalPrice >= 35) ? 0 : 4.95;
-            const finalEl = document.getElementById('checkout-final-total');
-            if (finalEl) {
-                finalEl.textContent = formatEuro(subtotalPrice + shippingCost);
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const shipping = !isShipping || subtotal === 0 || subtotal >= 35 ? 0 : 4.95;
+            if (finalTotalEl) {
+                finalTotalEl.textContent = formatEuro(subtotal + shipping);
             }
         }
 
+        /**
+         * Opent of sluit de winkelwagen-lade
+         */
         function toggleCartDrawer(open) {
             const drawer = document.getElementById('cart-drawer');
             if (!drawer) return;
-
             if (open) {
                 setCartStep('items');
+                updateCartUI();
                 drawer.classList.remove('hidden');
             } else {
                 drawer.classList.add('hidden');
             }
         }
 
-        function submitOrder(event) {
-            event.preventDefault();
-            if (cart.length === 0) return;
-
-            const name = document.getElementById('order-name').value.trim();
-            const email = document.getElementById('order-email').value.trim();
-            const methodInput = document.querySelector('input[name="delivery-method"]:checked');
-            const isPickup = methodInput && methodInput.value === 'pickup';
-            const street = document.getElementById('order-street').value.trim();
-            const zip = document.getElementById('order-zip').value.trim();
-            const city = document.getElementById('order-city').value.trim();
-            const errorEl = document.getElementById('order-form-error');
-
-            if (!name || !email || (!isPickup && (!street || !zip || !city))) {
-                if (errorEl) {
-                    errorEl.textContent = 'Vul alle verplichte gegevens in om je bestelling te plaatsen.';
-                    errorEl.classList.remove('hidden');
-                }
-                return;
-            }
-            if (errorEl) errorEl.classList.add('hidden');
-
-            const subtotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            const shippingCost = (isPickup || subtotalPrice >= 35) ? 0 : 4.95;
-            const grandTotal = subtotalPrice + shippingCost;
-            const orderNumber = '#3D-2026-' + Math.floor(1000 + Math.random() * 9000);
-
-            const itemsSummaryHtml = cart.map(item => `
-                <div class="flex justify-between gap-2 py-1 border-b border-slate-200/60 last:border-none">
-                    <span>${item.qty}x ${escapeHtml(item.title)} <span class="text-slate-400">(${escapeHtml(item.detail)})</span></span>
-                    <span class="font-semibold shrink-0">${formatEuro(item.price * item.qty)}</span>
-                </div>
-            `).join('');
-
-            const deliveryLabel = isPickup
-                ? 'Gratis afhalen bij 3Displays Studio (op afspraak)'
-                : `Verzending naar ${escapeHtml(street)}, ${escapeHtml(zip)} ${escapeHtml(city)}`;
-
-            document.getElementById('confirmed-order-number').textContent = orderNumber;
-            document.getElementById('confirmed-order-summary').innerHTML = `
-                <p class="font-bold text-slate-900">Klantgegevens</p>
-                <p>${escapeHtml(name)} (${escapeHtml(email)})</p>
-                <p class="text-slate-500">${deliveryLabel}</p>
-                <p class="font-bold text-slate-900 pt-2">Bestelde 3D-prints</p>
-                <div>${itemsSummaryHtml}</div>
-                <div class="pt-2 border-t border-slate-200 flex justify-between font-bold text-slate-900 text-sm">
-                    <span>Totaal betaald</span>
-                    <span>${formatEuro(grandTotal)}</span>
-                </div>
-            `;
-
-            const plainItems = cart.map(i => `- ${i.qty}x ${i.title} (${i.detail}): ${formatEuro(i.price * i.qty)}`).join('\n');
-            lastConfirmedOrderText = `3Displays Orderbevestiging ${orderNumber}\nNaam: ${name} (${email})\nLevering: ${isPickup ? 'Afhalen' : street + ', ' + zip + ' ' + city}\n\nItems:\n${plainItems}\n\nTotaal: ${formatEuro(grandTotal)}`;
-
-            cart = [];
-            updateCartUI();
-            document.getElementById('cart-step-details').reset();
-            setCartStep('confirmed');
-        }
-
+        /**
+         * Kopieert het orderoverzicht naar het klembord (iFrame-veilig)
+         */
         function copyOrderSummary() {
             if (!lastConfirmedOrderText) return;
-            const tempTextarea = document.createElement('textarea');
-            tempTextarea.value = lastConfirmedOrderText;
-            tempTextarea.style.position = 'fixed';
-            tempTextarea.style.opacity = '0';
-            document.body.appendChild(tempTextarea);
-            tempTextarea.select();
             try {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = lastConfirmedOrderText;
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
                 document.execCommand('copy');
+                document.body.removeChild(tempArea);
                 showToast('Orderoverzicht gekopieerd naar klembord');
-            } catch (e) {
-                showToast('Kopiëren mislukt');
-            }
-            document.body.removeChild(tempTextarea);
-        }
-
-        /* =================================================================
-           MODAL LOGICA: STUUR JE EIGEN 3D-MODEL OP + STL GEOMETRIE ANALYSE
-           ================================================================= */
-        function openCustomModelModal() {
-            const modal = document.getElementById('custom-model-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                updateCustomEstimate();
-            }
-        }
-
-        function closeCustomModelModal() {
-            const modal = document.getElementById('custom-model-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-            }
-        }
-
-        function handleFileDragOver(event) {
-            event.preventDefault();
-            document.getElementById('drop-zone').classList.add('border-slate-900', 'bg-slate-100');
-        }
-
-        function handleFileDragLeave(event) {
-            event.preventDefault();
-            document.getElementById('drop-zone').classList.remove('border-slate-900', 'bg-slate-100');
-        }
-
-        function handleFileDrop(event) {
-            event.preventDefault();
-            document.getElementById('drop-zone').classList.remove('border-slate-900', 'bg-slate-100');
-            if (event.dataTransfer && event.dataTransfer.files.length > 0) {
-                handleFileSelect(event.dataTransfer.files[0]);
+            } catch (err) {
+                showToast('Kopiëren niet ondersteund in deze browser');
             }
         }
 
         /**
-         * Analyseert een geüpload .STL bestand (binair of ASCII) voor echte afmetingen (mm) en mesh-volume
+         * Opent of sluit een veelgestelde vraag op Pagina 3
          */
-        function analyzeStlFile(file) {
-            const dimEl = document.getElementById('selected-file-dimensions');
-            analyzedStlStats = null;
-            if (dimEl) dimEl.classList.add('hidden');
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const buffer = e.target.result;
-                    const view = new DataView(buffer);
-                    let minX = Infinity, minY = Infinity, minZ = Infinity;
-                    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-                    let signedVolumeMm3 = 0;
-                    let triangles = 0;
-
-                    // Controleer of het een binaire STL is (84 bytes header + 50 bytes per driehoek)
-                    const isBinary = buffer.byteLength >= 84 && (84 + view.getUint32(80, true) * 50 === buffer.byteLength);
-
-                    if (isBinary) {
-                        triangles = view.getUint32(80, true);
-                        for (let i = 0; i < triangles; i++) {
-                            const offset = 84 + i * 50 + 12;
-                            const v0x = view.getFloat32(offset, true);
-                            const v0y = view.getFloat32(offset + 4, true);
-                            const v0z = view.getFloat32(offset + 8, true);
-
-                            const v1x = view.getFloat32(offset + 12, true);
-                            const v1y = view.getFloat32(offset + 16, true);
-                            const v1z = view.getFloat32(offset + 20, true);
-
-                            const v2x = view.getFloat32(offset + 24, true);
-                            const v2y = view.getFloat32(offset + 28, true);
-                            const v2z = view.getFloat32(offset + 32, true);
-
-                            if (isFinite(v0x) && isFinite(v1y) && isFinite(v2z)) {
-                                minX = Math.min(minX, v0x, v1x, v2x);
-                                maxX = Math.max(maxX, v0x, v1x, v2x);
-                                minY = Math.min(minY, v0y, v1y, v2y);
-                                maxY = Math.max(maxY, v0y, v1y, v2y);
-                                minZ = Math.min(minZ, v0z, v1z, v2z);
-                                maxZ = Math.max(maxZ, v0z, v1z, v2z);
-
-                                signedVolumeMm3 += (
-                                    v0x * (v1y * v2z - v1z * v2y) +
-                                    v0y * (v1z * v2x - v1x * v2z) +
-                                    v0z * (v1x * v2y - v1y * v2x)
-                                ) / 6;
-                            }
-                        }
-                    } else {
-                        const text = new TextDecoder().decode(buffer);
-                        const vertexRegex = /vertex\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/g;
-                        let match;
-                        const verts = [];
-                        while ((match = vertexRegex.exec(text)) !== null) {
-                            const vx = parseFloat(match[1]);
-                            const vy = parseFloat(match[2]);
-                            const vz = parseFloat(match[3]);
-                            minX = Math.min(minX, vx);
-                            maxX = Math.max(maxX, vx);
-                            minY = Math.min(minY, vy);
-                            maxY = Math.max(maxY, vy);
-                            minZ = Math.min(minZ, vz);
-                            maxZ = Math.max(maxZ, vz);
-                            verts.push(vx, vy, vz);
-
-                            if (verts.length === 9) {
-                                signedVolumeMm3 += (
-                                    verts[0] * (verts[4] * verts[8] - verts[5] * verts[7]) +
-                                    verts[1] * (verts[5] * verts[6] - verts[3] * verts[8]) +
-                                    verts[2] * (verts[3] * verts[7] - verts[4] * verts[6])
-                                ) / 6;
-                                verts.length = 0;
-                                triangles++;
-                            }
-                        }
-                    }
-
-                    if (isFinite(minX) && isFinite(maxX)) {
-                        const sizeX = Math.max(1, Math.round(maxX - minX));
-                        const sizeY = Math.max(1, Math.round(maxY - minY));
-                        const sizeZ = Math.max(1, Math.round(maxZ - minZ));
-                        const boundingCm3 = (sizeX * sizeY * sizeZ) / 1000;
-                        const rawMeshCm3 = Math.abs(signedVolumeMm3) / 1000;
-
-                        // Gebruik het echte mesh-volume (met veilige fallback als het bestand niet waterdicht is)
-                        const meshCm3 = (rawMeshCm3 > 0.2 && rawMeshCm3 <= boundingCm3 * 1.05)
-                            ? rawMeshCm3
-                            : Math.max(2, boundingCm3 * 0.08);
-
-                        analyzedStlStats = { sizeX, sizeY, sizeZ, triangles, meshCm3 };
-                        if (dimEl) {
-                            dimEl.textContent = `Afmetingen: ${sizeX} × ${sizeY} × ${sizeZ} mm (${triangles.toLocaleString('nl-NL')} driehoeken)`;
-                            dimEl.classList.remove('hidden');
-                        }
-                        updateCustomEstimate();
-                    }
-                } catch (err) {
-                    analyzedStlStats = null;
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        function handleFileSelect(file) {
-            if (!file) return;
-            const validExtensions = ['stl', 'obj', '3mf', 'step', 'stp'];
-            const ext = file.name.split('.').pop().toLowerCase();
-
-            if (!validExtensions.includes(ext)) {
-                document.getElementById('file-error-msg').classList.remove('hidden');
-                return;
-            }
-
-            uploadedModelFile = file;
-            analyzedStlStats = null;
-            document.getElementById('selected-file-dimensions').classList.add('hidden');
-            document.getElementById('file-error-msg').classList.add('hidden');
-            document.getElementById('drop-zone-empty').classList.add('hidden');
-            document.getElementById('drop-zone-selected').classList.remove('hidden');
-
-            document.getElementById('selected-file-ext').textContent = ext.toUpperCase();
-            document.getElementById('selected-file-name').textContent = file.name;
-
-            const sizeMb = file.size / (1024 * 1024);
-            document.getElementById('selected-file-size').textContent =
-                sizeMb >= 1 ? sizeMb.toFixed(2) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
-
-            if (ext === 'stl') {
-                analyzeStlFile(file);
-            }
-
-            updateCustomEstimate();
-        }
-
-        function updateCustomEstimate() {
-            const materialSelect = document.getElementById('custom-material');
-            const materialMult = materialSelect
-                ? parseFloat(materialSelect.options[materialSelect.selectedIndex].dataset.mult || '1')
-                : 1;
-            const infillSelect = document.getElementById('custom-infill');
-            const infillMult = parseFloat(infillSelect.options[infillSelect.selectedIndex].dataset.mult || '1');
-
-            let basePrice = 7.50;
-            let baseMinutes = 55;
-
-            if (analyzedStlStats) {
-                // Bij standaard 15% infill bestaat een object uit buitenwanden + holle binnenstructuur (~30% van solide volume)
-                const effectivePlasticCm3 = Math.max(3, analyzedStlStats.meshCm3 * 0.30);
-                // Starttarief € 3,50 + € 0,14 per cm³ voor de eerste 60 cm³ en € 0,07 per cm³ daarboven
-                const materialCost = effectivePlasticCm3 <= 60
-                    ? effectivePlasticCm3 * 0.14
-                    : (60 * 0.14) + ((effectivePlasticCm3 - 60) * 0.07);
-
-                basePrice = Math.min(65, Math.max(4.50, 3.50 + materialCost));
-                baseMinutes = Math.min(480, Math.max(35, Math.round(30 + effectivePlasticCm3 * 1.1)));
-            } else if (uploadedModelFile) {
-                const sizeMb = uploadedModelFile.size / (1024 * 1024);
-                basePrice = Math.min(35, Math.max(5.50, 6.00 + sizeMb * 1.1));
-                baseMinutes = Math.min(360, Math.max(45, Math.round(50 + sizeMb * 14)));
-            }
-
-            currentEstimatedPrice = Math.round(basePrice * materialMult * infillMult * 2) / 2;
-            const totalMinutes = Math.round(baseMinutes * infillMult);
-            const hours = Math.floor(totalMinutes / 60);
-            const mins = totalMinutes % 60;
-
-            document.getElementById('estimate-price').textContent = formatEuro(currentEstimatedPrice);
-            document.getElementById('estimate-time').textContent =
-                'Geschatte printtijd: ~' + (hours > 0 ? hours + ' uur ' : '') + String(mins).padStart(hours > 0 ? 2 : 1, '0') + ' min';
-        }
-
-        function addCustomModelToCart(event) {
-            event.preventDefault();
-
-            if (!uploadedModelFile) {
-                document.getElementById('file-error-msg').classList.remove('hidden');
-                return;
-            }
-
-            const material = document.getElementById('custom-material').value;
-            const color = document.getElementById('custom-color').value;
-            const infill = document.getElementById('custom-infill').value;
-            const notes = document.getElementById('custom-notes').value.trim();
-
-            const itemTitle = 'Eigen 3D-model: ' + uploadedModelFile.name;
-            const detailParts = [material, 'Kleur: ' + color, infill];
-            if (analyzedStlStats) {
-                detailParts.push(`${analyzedStlStats.sizeX}×${analyzedStlStats.sizeY}×${analyzedStlStats.sizeZ}mm`);
-            }
-            if (notes) detailParts.push('Notitie: ' + notes);
-
-            cart.push({
-                key: 'custom-' + Date.now(),
-                title: itemTitle,
-                detail: detailParts.join(' • '),
-                price: currentEstimatedPrice,
-                qty: 1
-            });
-
-            updateCartUI();
-            showToast(uploadedModelFile.name + ' toegevoegd aan winkelwagen');
-
-            // Reset modal formulier en sluit venster
-            uploadedModelFile = null;
-            analyzedStlStats = null;
-            document.getElementById('custom-model-form').reset();
-            document.getElementById('drop-zone-empty').classList.remove('hidden');
-            document.getElementById('drop-zone-selected').classList.add('hidden');
-            document.getElementById('selected-file-dimensions').classList.add('hidden');
-            document.getElementById('file-error-msg').classList.add('hidden');
-            closeCustomModelModal();
-            toggleCartDrawer(true);
-        }
-
-        /* =================================================================
-           FAQ ACCORDION & CONTACTFORMULIER LOGICA
-           ================================================================= */
         function toggleFaq(index) {
-            const answerEl = document.getElementById('faq-answer-' + index);
-            const iconEl = document.getElementById('faq-icon-' + index);
-            if (!answerEl || !iconEl) return;
+            const answer = document.getElementById(`faq-answer-${index}`);
+            const icon = document.getElementById(`faq-icon-${index}`);
+            if (!answer || !icon) return;
 
-            const isHidden = answerEl.classList.contains('hidden');
-            answerEl.classList.toggle('hidden', !isHidden);
-            iconEl.textContent = isHidden ? '−' : '+';
+            const isHidden = answer.classList.contains('hidden');
+            answer.classList.toggle('hidden', !isHidden);
+            icon.textContent = isHidden ? '−' : '+';
         }
 
+        /**
+         * Verwerkt het contact- en offerteformulier op Pagina 3
+         */
         function submitContactForm(event) {
             event.preventDefault();
-            const name = document.getElementById('contact-name').value.trim();
-            const email = document.getElementById('contact-email').value.trim();
-            const subject = document.getElementById('contact-subject').value;
-            const message = document.getElementById('contact-message').value.trim();
+            const name = (document.getElementById('contact-name')?.value || '').trim();
+            const email = (document.getElementById('contact-email')?.value || '').trim();
+            const subject = document.getElementById('contact-subject')?.value || 'Vraag';
+            const message = (document.getElementById('contact-message')?.value || '').trim();
             const errorEl = document.getElementById('contact-error');
 
             if (!name || !email || !message) {
                 if (errorEl) {
-                    errorEl.textContent = 'Vul je naam, e-mailadres en bericht in.';
+                    errorEl.textContent = 'Vul alle verplichte velden (*) in.';
                     errorEl.classList.remove('hidden');
                 }
                 return;
             }
+
             if (errorEl) errorEl.classList.add('hidden');
 
-            const ticketId = '#MSG-' + Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('contact-form').classList.add('hidden');
-            document.getElementById('contact-success-text').textContent =
-                `Bedankt ${name}! We hebben je aanvraag (${subject}) onder referentie ${ticketId} ontvangen en antwoorden binnen 24 uur op ${email}.`;
-            document.getElementById('contact-success-box').classList.remove('hidden');
-            showToast('Bericht verzonden naar 3Displays');
+            const formEl = document.getElementById('contact-form');
+            const successBox = document.getElementById('contact-success-box');
+            const successText = document.getElementById('contact-success-text');
+
+            if (formEl) formEl.classList.add('hidden');
+            if (successText) {
+                successText.textContent = `Bedankt ${name}! We hebben je bericht over "${subject}" goed ontvangen en sturen binnen 24 uur een reactie naar ${email}.`;
+            }
+            if (successBox) successBox.classList.remove('hidden');
         }
 
         function resetContactForm() {
-            document.getElementById('contact-form').reset();
-            document.getElementById('contact-success-box').classList.add('hidden');
-            document.getElementById('contact-form').classList.remove('hidden');
+            const formEl = document.getElementById('contact-form');
+            const successBox = document.getElementById('contact-success-box');
+            if (formEl) {
+                formEl.reset();
+                formEl.classList.remove('hidden');
+            }
+            if (successBox) successBox.classList.add('hidden');
         }
 
-        // Direct uitvoeren bij het laden van de pagina
+        /**
+         * Toont een subtiele toast-melding onderin het scherm
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2600);
+        }
+
+        // Initialisatie bij het laden van de pagina
         renderProductCarousel();
         updateCartUI();
+        updateCustomEstimate();
     </script>
 </body>
 </html>
