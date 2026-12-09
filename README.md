@@ -15,4 +15,4 @@ Mensen die dingen willen 3D printen maar er zelf geen hebben zijn de klanten en 
 
 ## Code en demo
 - [Broncode](https://github.com/TEAM/REPO)
-- [Open de demo](https://github.com/StijnHCRijnbeek/3Displays)
+- [Open de demo](https://stijnhcrijnbeek.github.io/3Displays/)
