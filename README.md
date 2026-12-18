@@ -15,7 +15,7 @@ Dit zijn de hoofdissues van het 3Displays project
 1. Je begint op de officiële 3Displays websites.
 2. Kies je de producten die je wilt of stuurt een 3D model op.
 3. Log in en betaal in de winkelwagen.
-4. Je ontvangt het in de post of je haalt het op.
+4. Je ontvangt het in de post of je haalt het op. 
 
 ## Code en demo
 - [Broncode](https://github.com/TEAM/REPO)
