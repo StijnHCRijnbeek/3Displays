@@ -18,5 +18,5 @@ Dit zijn de hoofdissues van het 3Displays project
 4. Je ontvangt het in de post of je haalt het op.
 
 ## Code en demo
-- [Broncode]([https://github.com/TEAM/REPO])
+- [Broncode](https://github.com/TEAM/REPO)
 - [Open de demo](https://stijnhcrijnbeek.github.io/3Displays/)
